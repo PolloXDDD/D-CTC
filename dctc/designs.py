@@ -148,3 +148,55 @@ DESIGNS["p04"] = Design(
     ("s", "k", "phase", "arm"),
     branch_swap,
 )
+
+
+def parity_port(k, sign, seed, arm):
+    """Purify a diagonal input on E and R. Return port C stays unmeasured."""
+    from math import asin, sqrt
+
+    q = QuantumCircuit(3, 2, name="parity_port")
+    # R=0, E=1, C=2 in the program.
+    q.ry(sign * 2 * asin(sqrt(k / 4)), 1)
+    q.cx(1, 0)
+    if seed:
+        q.x(2)
+    if arm == 0:
+        q.h(2)
+        q.s(2)
+    q.barrier()
+    if arm in (0, 1):
+        q.cx(2, 0)
+        q.cx(0, 2)
+    elif arm == 3:
+        q.h([0, 1])
+    q.barrier()
+    q.measure([0, 1], [0, 1])
+    return q
+
+
+PARITY_ROWS = tuple(product(range(5), (-1, 1), range(2), range(2))) + tuple(
+    (2, h, 0, a) for h, a in product((-1, 1), (2, 3))
+)
+DESIGNS["p05"] = Design(
+    "ibm_fez",
+    (23, 22, 24),
+    96,
+    12,
+    2026121305,
+    "YE",
+    PARITY_ROWS,
+    ("k", "sign", "seed", "arm"),
+    parity_port,
+)
+
+DESIGNS["p05r"] = Design(
+    "ibm_kingston",
+    (105, 117, 106),
+    96,
+    12,
+    2026121355,
+    "YE",
+    PARITY_ROWS,
+    ("k", "sign", "seed", "arm"),
+    parity_port,
+)

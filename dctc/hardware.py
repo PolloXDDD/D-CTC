@@ -100,6 +100,26 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name in {"p05", "p05r"}:
+            check(
+                q.count_ops().get("measure") == 2
+                and q.count_ops().get("cz") == (3 if row[3] < 2 else 1),
+                "parity path gates",
+            )
+            check(
+                all(
+                    q.find_bit(g.qubits[0]).index != d.layout[2]
+                    for g in q.data
+                    if g.operation.name == "measure"
+                ),
+                "return port must remain unmeasured",
+            )
+            if row[3] < 2:
+                suffix = qasm3.dumps(q).split("barrier", 1)[1]
+                check(
+                    prefixes.setdefault("parity", suffix) == suffix,
+                    "setting became visible in decoder",
+                )
         if name == "p03":
             check(
                 q.count_ops().get("measure") == 1
