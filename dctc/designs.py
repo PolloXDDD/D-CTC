@@ -738,3 +738,42 @@ DESIGNS["p21"] = Design(
     reference_cross,
     max_seconds=24,
 )
+
+
+def phase_exchange(k, h, seed, arm):
+    """Exchange with either phase, then measure only R. Arm 2 undoes the gate."""
+    from math import pi
+
+    q = QuantumCircuit(2, 1, name="phase_exchange")
+    q.ry(k * pi / 4, 0)
+    q.h(1)
+    if seed == 1:
+        q.s(1)
+    else:
+        q.sdg(1)
+    q.barrier()
+    q.rxx(-h * pi / 2, 0, 1)
+    q.ryy(-h * pi / 2, 0, 1)
+    q.barrier()
+    if arm == 2:
+        q.ryy(h * pi / 2, 0, 1)
+        q.rxx(h * pi / 2, 0, 1)
+        q.barrier()
+    if arm != 1:
+        q.h(0)
+    q.measure(0, 0)
+    return q
+
+
+DESIGNS["p23"] = Design(
+    "ibm_fez",
+    (144, 143),
+    48,
+    8,
+    2026121323,
+    "R",
+    tuple(product(range(8), (-1, 1), (-1, 1), range(3))),
+    ("k", "h", "seed", "arm"),
+    phase_exchange,
+    max_seconds=22,
+)

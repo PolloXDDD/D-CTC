@@ -100,6 +100,26 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p23":
+            k, h, seed, arm = row
+            ports = [
+                q.find_bit(g.qubits[0]).index
+                for g in q.data
+                if g.operation.name == "measure"
+            ]
+            check(
+                ports == [d.layout[0]]
+                and q.count_ops().get("cz") == (8 if arm == 2 else 4),
+                "phase probe resources",
+            )
+            parts = qasm3.dumps(q).split("barrier")
+            check(
+                len(parts) == (4 if arm == 2 else 3)
+                and prefixes.setdefault(("source", k, seed), parts[0]) == parts[0]
+                and prefixes.setdefault(("interaction", h), parts[1]) == parts[1]
+                and prefixes.setdefault(("readout", arm == 1), parts[-1]) == parts[-1],
+                "phase probe changed preparation, interaction or final readout",
+            )
         if name == "p21":
             stored, target, copy, seed, route, delay = row
             ops = q.count_ops()
@@ -484,7 +504,7 @@ def main():
             store = (
                 ROOT / "series2" / "data"
                 if args.protocol
-                in {"p13", "p13r", "p17", "p18", "p18r", "p20", "p20r", "p21"}
+                in {"p13", "p13r", "p17", "p18", "p18r", "p20", "p20r", "p21", "p23"}
                 else ROOT / "results"
             )
             folder = store / args.run
