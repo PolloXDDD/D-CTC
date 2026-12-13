@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "series2" / "data"
 PLAN = {
+    "p20": "94b3f1f6b150754db9954c2747a533129e7c14fb",
     "p18": "ddb80c596b285f993a5a045f508f3bd35fe0a86e",
     "p17": "ba0802c21324963c9a48f418aecfb824bce57a8a",
     "p13": "9547ff4c7b1818c0522c3db5a4cba4e78f52aeb3",
