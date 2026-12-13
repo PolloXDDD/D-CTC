@@ -59,7 +59,7 @@ DESIGNS = {
 }
 
 
-def branch_swap(s, k, phase):
+def branch_swap(s, k, phase, arm=2):
     """p=k/4. Route a different qubit to C on each measured branch."""
     from math import asin, pi, sqrt
 
@@ -72,10 +72,16 @@ def branch_swap(s, k, phase):
     q.ry(phase * 2 * asin(sqrt(k / 4)), 1)
     q.ry(2 * pi / 3, 2)
     q.barrier()
-    with q.if_test((q.clbits[0], 0)) as opposite:
-        q.swap(0, 1)
-    with opposite:
-        q.swap(0, 2)
+    if arm == 2:
+        with q.if_test((q.clbits[0], 0)) as opposite:
+            q.swap(0, 1)
+        with opposite:
+            q.swap(0, 2)
+    elif arm in (1, 3):
+        if arm == 3:
+            q.delay(4096, [0, 1, 2], unit="dt")
+            q.barrier()
+        q.swap(0, 1 + s)
     q.barrier()
     q.measure([0, 1, 2], [1, 2, 3])
     return q
@@ -128,4 +134,17 @@ DESIGNS["p03"] = Design(
     tuple(product(range(2), (-1, 1), range(2), range(3))),
     ("j", "sign", "seed", "arm"),
     coherent_pair,
+)
+
+
+DESIGNS["p04"] = Design(
+    "ibm_kingston",
+    (49, 38, 50),
+    96,
+    12,
+    2026121304,
+    "AFLR",
+    tuple(product(range(2), (0, 4), (-1, 1), range(4))),
+    ("s", "k", "phase", "arm"),
+    branch_swap,
 )

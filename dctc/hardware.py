@@ -117,7 +117,7 @@ def compile_set(name, d, backend):
                 prefixes.setdefault(row[1:], suffix) == suffix,
                 "label in analysis suffix",
             )
-        if name == "p02":
+        if name == "p02" or (name == "p04" and row[3] == 2):
             branches = [g.operation for g in q.data if g.operation.name == "if_else"]
             check(
                 len(branches) == 1
@@ -127,7 +127,16 @@ def compile_set(name, d, backend):
             )
         if name == "p01":
             check(q.count_ops().get("cz") == 3, "SWAP was changed")
-        if name in {"p01", "p02"}:
+        if name == "p04" and row[3] != 2:
+            check(
+                q.count_ops().get("cz", 0) == (0 if row[3] == 0 else 3),
+                "static exchange mismatch",
+            )
+            check(
+                q.count_ops().get("delay", 0) == (3 if row[3] == 3 else 0),
+                "delay mismatch",
+            )
+        if name in {"p01", "p02", "p04"}:
             prefix = []
             for gate in q.data:
                 prefix.append(
@@ -172,6 +181,19 @@ def submit(name, d, folder, svc):
         "schedule": rows,
         "options": options,
         "versions": {p: version(p) for p in ("qiskit", "qiskit-ibm-runtime")},
+    }
+    props = backend.properties()
+    manifest["device_snapshot"] = {
+        "dt_seconds": backend.dt,
+        "calibration_time": props.last_update_date.isoformat(),
+        "qubits": {
+            str(i): {
+                "T1_seconds": props.t1(i),
+                "T2_seconds": props.t2(i),
+                "readout_error": props.readout_error(i),
+            }
+            for i in d.layout
+        },
     }
     sampler = SamplerV2(mode=backend, options=options)
     folder.mkdir(parents=True)
