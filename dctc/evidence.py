@@ -156,3 +156,32 @@ def p02(pubs):
         "controls_pass": stats["delta_F_s0"]["mean"] > 0.8
         and abs(stats["delta_F_s1"]["mean"]) < 0.1,
     }
+
+
+def p03_block(rows):
+    by_arm = defaultdict(list)
+    for row, bits in rows:
+        y = bits["Y"]
+        if row["arm"] == 1:
+            by_arm["fringe_X"].append(row["sign"] * match(y, row["seed"]))
+        else:
+            by_arm["accuracy_Z" if row["arm"] == 0 else "reference"].append(
+                (y == row["j"]).mean()
+            )
+    return {k: np.mean(by_arm[k]) for k in ("accuracy_Z", "fringe_X", "reference")}
+
+
+def p03(pubs):
+    stats = block_estimates(pubs, p03_block)
+    primary = stats["accuracy_Z"]
+    h = (1 + 1 / np.sqrt(2)) / 2
+    return {
+        "stats": stats,
+        "Helstrom": float(h),
+        "above_ideal_bound": bool(primary["lo"] > h),
+        "screen_flag": abs(primary["mean"] - 0.5) > 0.05
+        or primary["lo"] > 0.5
+        or primary["hi"] < 0.5,
+        "controls_pass": stats["fringe_X"]["mean"] > 0.45
+        and stats["reference"]["mean"] > 0.75,
+    }
