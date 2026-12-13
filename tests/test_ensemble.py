@@ -68,3 +68,41 @@ def test_reference_tally():
             assert d["error_asymmetry"][key] == pytest.approx(
                 stored[name]["error_asymmetry"][key]
             )
+
+
+def test_independent_reference_targets():
+    folder = DATA / "p21-kingston"
+    result = source(folder / "analysis.json")
+    data = json.loads(analyze(folder))
+    assert result["controls_pass"] and result["original_scale_repeated"]
+    assert data["favored"] == result["favored"] == "final_label"
+    for key, q in data["stats"].items():
+        for attr, v in q.items():
+            assert result["stats"][key][attr] == pytest.approx(v)
+    counter = {}
+    for row, line in zip(
+        source(folder / "manifest.json")["schedule"],
+        (folder / "shots.jsonl").read_text().splitlines(),
+        strict=True,
+    ):
+        if row["route"] == 2:
+            continue
+        key = row["stored"], row["target"], row["delay"]
+        stats = counter.setdefault(key, [0, 0])
+        for word in json.loads(line)["bitstrings"]:
+            stats[0] += int(word[-1]) != row["target"]
+            stats[1] += 1
+    assert len(counter) == 8
+    for (b, t, d), (errors, n) in counter.items():
+        assert n == 3072
+        assert data["stats"][f"direct_d{d}_{b}{t}"]["mean"] == pytest.approx(errors / n)
+    for d in (0, 1):
+        a, b, c, e = (
+            counter[u, v, d][0] / 3072 for u, v in [(0, 0), (0, 1), (1, 0), (1, 1)]
+        )
+        assert data["stats"][f"direct_d{d}_detector"]["mean"] == pytest.approx(
+            (b + e - c - a) / 2
+        )
+        assert data["stats"][f"direct_d{d}_storage"]["mean"] == pytest.approx(
+            (c + e - b - a) / 2
+        )

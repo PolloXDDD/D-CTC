@@ -35,15 +35,15 @@ def test_ledger_and_counts():
     csv_string = combined()
     assert csv_string == (ROOT / "results/all-jobs.csv").read_text()
     current = list(csv.DictReader(io.StringIO(csv_string)))
-    assert len(current) == 21
-    assert sum(int(p["shots"]) for p in current) == 872192
-    assert sum(int(p["circuit_instances"]) for p in current) == 9680
-    assert sum(int(p["qpu_seconds"]) for p in current) == 296
+    assert len(current) == 22
+    assert sum(int(p["shots"]) for p in current) == 909056
+    assert sum(int(p["circuit_instances"]) for p in current) == 10448
+    assert sum(int(p["qpu_seconds"]) for p in current) == 310
     out = io.StringIO()
     write_counts(out, DATA)
     assert out.getvalue() == (DATA / "counts.csv").read_text()
     out.seek(0)
-    assert sum(int(c["count"]) for c in csv.DictReader(out)) == 354816
+    assert sum(int(c["count"]) for c in csv.DictReader(out)) == 391680
 
 
 @pytest.mark.parametrize("name", ["p13-kingston", "p13r-fez"])
