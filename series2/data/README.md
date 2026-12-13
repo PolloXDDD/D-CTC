@@ -1,0 +1,16 @@
+# Second-series data dictionary
+
+The [first-series directory](../../results/) holds a separate archive. The [combined IBM index](../../results/all-jobs.csv) includes both, with one row per completed job. A classical experiment, a retrospective reanalysis and a laboratory data source are never counted as IBM shots.
+
+## New observations
+
+- **P12** has one process and one anonymous memory map. In [early.json](p12-first/early.json), each byte has two measured durations in nanoseconds. Its value equals one when the second time is longer. Adjacent bytes form one left/right pair. [push.json](p12-first/push.json) identifies the publication event. The signed pulse sequence determines two bits per pair, the route then the payload. The first bit of each byte is its most significant. Late records retain both the entire prewrite snapshot and every readback. An ID for a physical memory cell cannot be recovered from these data.
+- **P13 and P13r** use [the original provider record format](../../results/README.md). Register U is the low bit and V the high bit. The four arms read E,F or C,F or C,E or C,F respectively. The last two arms have just one splitter each. The signed Pauli axis is encoded by preparation s with basis Z for 0 and 1, X for 2 and 3, Y for 4 and 5. Even is positive. Readout a=0,1,2 selects X,Y,Z. [counts.csv](counts.csv) covers all 115,200 shots.
+
+## External observations
+
+- [P14](p14-spins/) preserves counts grouped by published experiment, detector epoch, herald sign, local settings and two outcomes, before local sign alignment. Reacquire the underlying archives as described in the [spin report](../reports/14-spins.md).
+- [P15](p15-rotation/) holds an unaltered tab-separated optical table from Schreiber and colleagues, a three-column extract from IERS and the separate analytic calculation. [Source credit and terms](../reports/15-rotation.md).
+- [P16](p16-switch/) holds integrated detector values from Strömberg and colleagues, aggregated over the two polarization outcomes within each port. The columns include dark fields as supplied. [Source credit, terms and calibration](../reports/16-switch.md).
+
+[activity.json](activity.json) contains only public push timestamp, commit, branch and numeric event ID for the early second-series milestones. It is an observational record of the GitHub service, subject to the provider's clock and retention limits.

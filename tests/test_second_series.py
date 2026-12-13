@@ -146,3 +146,20 @@ def test_memory_pulse_design():
         memory.round_after(memory.load(DATA / "p12-first" / "push.json")["timestamp"])
         == 6723910
     )
+
+
+def test_all_signatures_and_classical_results():
+    from dctc.temporal import sign_tail
+
+    root = DATA / "p12-first"
+    d = memory.analyze(root)
+    assert d == source(root / "analysis.json")
+    assert d["controls_pass"] and not d["flag"]
+    assert d["early_selected_matches"] == 2032 and d["early_untouched_matches"] == 2083
+    assert sign_tail(d["per_round_sign_sums"], 51) == 867849920
+    assert d["D_exact_p"] == pytest.approx(
+        binomtest((1445 - 51) // 2, 1445).pvalue, abs=1e-13
+    )
+    assert d["selected_exact_p"] == pytest.approx(
+        binomtest(2032, 4096).pvalue, abs=1e-13
+    )
