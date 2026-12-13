@@ -100,7 +100,7 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
-        if name == "p17":
+        if name in {"p17", "p18", "p18r"}:
             operators = q.count_ops()
             check(
                 operators.get("cz") == 39
@@ -109,11 +109,34 @@ def compile_set(name, d, backend):
                 "cycle resources",
             )
             parts = qasm3.dumps(q).split("barrier")
-            check(
-                len(parts) == 7
-                and prefixes.setdefault("cycle", parts[-2:]) == parts[-2:],
-                "cycle changed across settings",
-            )
+            if name == "p17":
+                check(
+                    len(parts) == 7
+                    and prefixes.setdefault("cycle", parts[-2:]) == parts[-2:],
+                    "cycle changed across settings",
+                )
+            else:
+                seed, coding, delay, invert = row
+                check(
+                    len(parts) == 7 + int(bool(coding or delay))
+                    and prefixes.setdefault((seed, coding, delay), parts[:-1])
+                    == parts[:-1],
+                    "inversion affected prefix",
+                )
+                check(
+                    prefixes.setdefault("cycle", parts[-2]) == parts[-2],
+                    "cycle changed",
+                )
+                check(
+                    operators.get("delay", 0) == 6 * delay
+                    and all(
+                        g.operation.duration == 8192
+                        for g in q.data
+                        if g.operation.name == "delay"
+                    ),
+                    "memory delay",
+                )
+                check(parts[-1].count("x $") == 3 * invert, "inversion changed")
             ports = {
                 q.find_bit(g.clbits[0]).index: q.find_bit(g.qubits[0]).index
                 for g in q.data
@@ -404,7 +427,7 @@ def main():
             check(re.fullmatch("[a-z][a-z0-9-]{2,38}", args.run), "invalid run label")
             store = (
                 ROOT / "series2" / "data"
-                if args.protocol in {"p13", "p13r", "p17"}
+                if args.protocol in {"p13", "p13r", "p17", "p18", "p18r"}
                 else ROOT / "results"
             )
             folder = store / args.run

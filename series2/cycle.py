@@ -67,3 +67,54 @@ def analyze(pubs):
         or abs(q["mean"] - 0.125) > 0.05,
         "stats": stats,
     }
+
+
+def diagnosis_block(rows):
+    scores = defaultdict(list)
+    for row, bits in rows:
+
+        def word(symbols, bits=bits):
+            return sum(bits[c] << j for j, c in enumerate(symbols))
+
+        o, x, f = (word(tag) for tag in ("ABC", "XYZ", "DEF"))
+        y = o ^ x
+        code, delay, invert = (row[k] for k in ("coding", "delay", "invert"))
+
+        def outside(w):
+            return (~np.isin(w, [0, 1, 2, 4])).mean()
+
+        for k, w in (("early", y), ("late", f)):
+            u = outside(w)
+            scores[f"{k}_r{invert}"].append(u)
+            scores[f"{k}_c{code}_d{delay}"].append(u)
+            scores[f"{k}_c{code}_d{delay}_r{invert}"].append(u)
+        scores["response"].append((f == (g(o) ^ (7 * invert))).mean())
+        for j in range(3):
+            scores[f"coin_{j}"].append(((x >> j) & 1).mean())
+            scores[f"bit_{j}_c{code}_d{delay}"].append(((y >> j) & 1).mean())
+    require(len(rows) == 64, "missing inversion cell")
+    q = {k: mean(v) for k, v in scores.items()}
+    for key in ("early", "late"):
+        q[key + "_contrast"] = q[key + "_r1"] - q[key + "_r0"]
+        for delay in (0, 1):
+            q[f"{key}_coding_{delay}"] = (
+                q[f"{key}_c1_d{delay}"] - q[f"{key}_c0_d{delay}"]
+            )
+        q[key + "_interaction"] = q[key + "_coding_1"] - q[key + "_coding_0"]
+    q["mismatch"] = q["late_contrast"] - q["early_contrast"]
+    return q
+
+
+def diagnosis(pubs):
+    stats = block_estimates(pubs, diagnosis_block)
+    q = stats["early_contrast"]
+    return {
+        "stats": stats,
+        "forward_flag": not q["lo"] <= 0 <= q["hi"] or abs(q["mean"]) > 0.05,
+        "controls_pass": bool(
+            stats["response"]["mean"] > 0.6
+            and stats["late_contrast"]["mean"] > 0.6
+            and max(abs(stats[f"coin_{j}"]["mean"] - 0.5) for j in range(3)) < 0.1
+        ),
+        "positive_delay_interaction": stats["early_interaction"]["lo"] > 0,
+    }

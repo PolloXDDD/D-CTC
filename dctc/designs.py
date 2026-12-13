@@ -550,7 +550,7 @@ for protocol_name, backend_name, qubits, shuffle in (
     )
 
 
-def three_cycle(arm, seed, choice):
+def three_cycle(arm, seed, choice, *, coding=0, delay=0, invert=0):
     """Move local carrier bits to memory, then apply a three-party interaction once."""
     q = QuantumCircuit(6, 9, name="three_cycle")
     for i, c in enumerate((0, 2, 4)):
@@ -564,6 +564,12 @@ def three_cycle(arm, seed, choice):
         q.cx(c, c + 1)
         q.cx(c + 1, c)
     q.barrier()
+    if coding:
+        q.x([1, 3, 5])
+    if delay:
+        q.delay(8192, list(range(6)), unit="dt")
+    if coding or delay:
+        q.barrier()
     for i, c in enumerate((0, 2, 4)):
         if arm == 1:
             q.h(c)
@@ -576,6 +582,8 @@ def three_cycle(arm, seed, choice):
             q.x(c)
             q.x(c + 1)
     q.barrier()
+    if coding:
+        q.x([1, 3, 5])
     q.measure([1, 3, 5], [0, 1, 2])
     q.barrier()
 
@@ -596,6 +604,8 @@ def three_cycle(arm, seed, choice):
     q.swap(2, 3)
     q.swap(0, 4)
     q.barrier()
+    if invert:
+        q.x([0, 2, 4])
     q.measure([0, 2, 4], [6, 7, 8])
     return q
 
@@ -611,3 +621,24 @@ DESIGNS["p17"] = Design(
     ("arm", "seed", "choice"),
     three_cycle,
 )
+
+
+def cycle_diagnosis(seed, coding, delay, invert):
+    return three_cycle(1, seed, 0, coding=coding, delay=delay, invert=invert)
+
+
+for protocol_name, backend_name, qubits, shuffle in (
+    ("p18", "ibm_kingston", (3, 4, 2, 1, 16, 23), 2026121318),
+    ("p18r", "ibm_marrakesh", (109, 110, 108, 107, 118, 129), 2026121358),
+):
+    DESIGNS[protocol_name] = Design(
+        backend_name,
+        qubits,
+        64,
+        12,
+        shuffle,
+        "ABCXYZDEF",
+        tuple(product(range(8), range(2), range(2), range(2))),
+        ("seed", "coding", "delay", "invert"),
+        cycle_diagnosis,
+    )

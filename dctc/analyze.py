@@ -24,6 +24,8 @@ ANALYSES = {
     "p13": split.analyze,
     "p13r": split.analyze,
     "p17": cycle.analyze,
+    "p18": cycle.diagnosis,
+    "p18r": cycle.diagnosis,
 }
 
 
