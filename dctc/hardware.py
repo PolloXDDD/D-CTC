@@ -100,8 +100,17 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p02":
+            branches = [g.operation for g in q.data if g.operation.name == "if_else"]
+            check(
+                len(branches) == 1
+                and len(branches[0].blocks) == 2
+                and all(b.count_ops().get("cz") == 3 for b in branches[0].blocks),
+                "expected both conditional SWAPs",
+            )
         if name == "p01":
             check(q.count_ops().get("cz") == 3, "SWAP was changed")
+        if name in {"p01", "p02"}:
             prefix = []
             for gate in q.data:
                 prefix.append(
