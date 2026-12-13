@@ -1,0 +1,43 @@
+{
+  "ring_measurement": {
+    "observations": 1064,
+    "mjd": [
+      59819.062152778,
+      59951.936458333
+    ],
+    "observed_hz_range": [
+      460.868236943,
+      460.868725777
+    ],
+    "observed_hz_mean": 460.8685439999859,
+    "observation_model_r": 0.9986757688342358,
+    "residual_mean_microhz": -8.458646616558054e-06,
+    "residual_rms_microhz": 6.443620758131569,
+    "max_abs_residual_microhz": 25.154000000000025
+  },
+  "earth_rate": {
+    "days": 134,
+    "range_lod_ms": [
+      -0.9079,
+      1.0208
+    ]
+  },
+  "analytic_equatorial_estimate": {
+    "beta": [
+      1.5514101411822096e-06,
+      1.5514101758142094e-06
+    ],
+    "longer_seconds": [
+      0.1336760658107824,
+      0.133676065810787
+    ],
+    "shorter_seconds": [
+      0.13367565103861295,
+      0.1336756510386176
+    ],
+    "difference_ns": [
+      414.77216478263375,
+      414.77217404155834
+    ]
+  }
+}
