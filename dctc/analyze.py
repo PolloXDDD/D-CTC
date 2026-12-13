@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import evidence
 
-ANALYSES = {"p01": evidence.p01}
+ANALYSES = {"p01": evidence.p01, "p02": evidence.p02}
 
 
 def analyze(folder):

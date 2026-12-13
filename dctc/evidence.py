@@ -102,3 +102,57 @@ def p01(pubs):
         or primary["hi"] < 0,
         "controls_pass": min(stats[k]["mean"] for k in ["A_vs_s", "F_vs_w"]) > 0.8,
     }
+
+
+def block_estimates(pubs, score):
+    by_block = defaultdict(list)
+    for row, bits in pubs:
+        by_block[row["block"]].append((row, bits))
+    groups = [score(by_block[i]) for i in sorted(by_block)]
+    require(
+        all(group.keys() == groups[0].keys() for group in groups), "incomplete block"
+    )
+    return {key: estimate([g[key] for g in groups]) for key in groups[0]}
+
+
+def p02_block(rows):
+    stats = {}
+    for label in ("A", "F"):
+        for k in range(5):
+            stats[f"{label}_{k}"] = np.mean(
+                [bits[label].mean() for row, bits in rows if row["k"] == k]
+            )
+        stats[f"D_{label}"] = (
+            stats[f"{label}_1"]
+            - 0.75 * stats[f"{label}_0"]
+            - 0.25 * stats[f"{label}_4"]
+        )
+        stats[f"delta_{label}"] = stats[f"{label}_4"] - stats[f"{label}_0"]
+    for s in (0, 1):
+        means = [
+            np.mean(
+                [
+                    bits["F"].mean()
+                    for row, bits in rows
+                    if row["k"] == k and row["s"] == s
+                ]
+            )
+            for k in (0, 4)
+        ]
+        stats[f"delta_F_s{s}"] = means[1] - means[0]
+    stats["A_vs_s"] = np.mean([match(bits["A"], row["s"]) for row, bits in rows])
+    stats["stationary_gap_at_quarter"] = stats["F_1"] - stats["A_1"]
+    return stats
+
+
+def p02(pubs):
+    stats = block_estimates(pubs, p02_block)
+    primary = stats["D_A"]
+    return {
+        "stats": stats,
+        "screen_flag": abs(primary["mean"]) > 0.05
+        or primary["lo"] > 0
+        or primary["hi"] < 0,
+        "controls_pass": stats["delta_F_s0"]["mean"] > 0.8
+        and abs(stats["delta_F_s1"]["mean"]) < 0.1,
+    }
