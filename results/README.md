@@ -1,8 +1,10 @@
 # Reading the hardware archive
 
-Start with [all-jobs.csv](all-jobs.csv) for **all** IBM jobs, including the [second series](../series2/data/). Each row links a plan commit and its archived GitHub push event to the provider job, UTC scheduling and completion times, usage and SHA-256 of the complete ordered bit file. The folder column is relative to the repository root. The original [jobs.csv](jobs.csv), [counts.csv](counts.csv) and [sensitivity.csv](sensitivity.csv) refer to the first series only. [Second-series counts](../series2/data/counts.csv) are separate.
+Start with [all-jobs.csv](all-jobs.csv) for **all completed** IBM jobs, including the [second series](../series2/data/). Each row links a plan commit and its archived GitHub push event to the provider job, UTC scheduling and completion times, usage and SHA-256 of the complete ordered bit file. The folder column is relative to the repository root. The original [jobs.csv](jobs.csv), [counts.csv](counts.csv) and [sensitivity.csv](sensitivity.csv) refer to the first series only. [Second-series counts](../series2/data/counts.csv) are separate.
 
-## Inside each IBM run directory
+The [rejected first submission of P20](../series2/data/p20-kingston/failure.json) returned no shot records and is tracked separately. The activity log retains both the first plan and the later packing amendment. The completed totals use the final QPU charges for jobs with data.
+
+## Inside each completed IBM run directory
 
 | File | How to read it |
 |---|---|
@@ -31,5 +33,8 @@ Qiskit prints the high bit on the left. For example, the [P01 register](p01-fez/
 | [P10](../protocols/10-probe.md) | MV | Coherent meter and either drain or carrier |
 | [P13 and P13r](../series2/protocols/13-split.md) | UV | Two terminal readouts, with the ports specified by the arm |
 | [P17](../series2/protocols/17-cycle.md) and [P18](../series2/protocols/18-inversion.md) | ABCXYZDEF | Local operation outputs, setting bits and environmental outputs, each packed low station first |
+| [P20 and P20r](../series2/protocols/20-ensemble.md) | ER | Reference outcome, ordinary output. The carrier is never measured. |
+| [P21](../series2/protocols/21-reference.md) | ER | Crossed reference and companion bit. |
+| [P23](../series2/protocols/23-harmonic.md) | R | One ordinary output, X or Z depending on the arm. |
 
 [Reproduction steps](../REPRODUCING.md) include an alternative decoder built with only the Python standard library. A matching digest is evidence of record integrity against the index. It cannot certify the provider's physical gate sequence.

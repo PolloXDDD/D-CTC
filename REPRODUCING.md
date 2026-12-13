@@ -30,6 +30,10 @@ python -m dctc.analyze series2/data/p13-kingston
 python -m dctc.analyze series2/data/p17-kingston
 python -m dctc.analyze series2/data/p18-kingston
 python -m series2.diagnostics
+python -m dctc.analyze series2/data/p20r-fez
+python -m series2.refaudit
+python -m dctc.analyze series2/data/p21-kingston
+python -m dctc.analyze series2/data/p23-fez
 python -m series2.mirror
 python -m dctc.exchange_check
 ```
@@ -93,5 +97,20 @@ The Spanish report uses ReportLab with Noto Sans, Noto Serif and DejaVu Sans fon
 
 ```bash
 python -m pip install -r publishing/requirements.txt
+python publishing/overview.py
 python publishing/report.py
+python publishing/check.py
 ```
+
+## Two independently signed sources in P22
+
+Use the offline replay from an ordinary clone. The first command checks that the public Git object matches the file read today, verifies the signatures on both pulse chains and checks all early and late records. Omit `--git` if no Git history is available. The second command uses the raw response bytes and an independent implementation of the probability calculations.
+
+```bash
+python -m series2.packets verify --git
+python -m series2.packet_recount
+```
+
+For a live comparison of the NIST public verification parameters with the originally referenced certificate, run `python -m series2.sources`. It downloads the public certificate over HTTPS and checks its SHA-512 digest, RSA parameters and validity period.
+
+For a separate new acquisition, first choose a new public destination for `track`, freeze the design and verify the signing parameters applicable to the proposed dates. The acquisition requires Linux Unix-domain sequenced-packet sockets, at least 8,320 available descriptor slots and an uninterrupted interactive process. Run `python -m series2.packets acquire --run p22-new-study`, publish the generated early file, supply the complete public commit ID and wait for the exact last scheduled pulse before continuing. The process keeps the socket endpoints alive while waiting. If a beacon is slow, only the same signed times can be retried. Preserve incomplete trials. The independent recount script refers specifically to the archived first run.
