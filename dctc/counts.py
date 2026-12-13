@@ -1,5 +1,6 @@
 """Export public PUB counts from raw shots using only the standard library."""
 
+import argparse
 import csv
 import json
 import sys
@@ -9,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "results"
 
 
-def write_counts(file):
-    folders = sorted(p.parent for p in ROOT.glob("*/shots.jsonl"))
+def write_counts(file, root=ROOT):
+    folders = sorted(p.parent for p in root.glob("*/shots.jsonl"))
 
     def get_manifest(p):
         return json.loads((p / "manifest.json").read_text())
@@ -46,4 +47,13 @@ def write_counts(file):
 
 
 if __name__ == "__main__":
-    write_counts(sys.stdout)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--second-series",
+        action="store_true",
+        help="recount the second series of IBM jobs",
+    )
+    opts = parser.parse_args()
+    write_counts(
+        sys.stdout, ROOT.parent / "series2" / "data" if opts.second_series else ROOT
+    )
