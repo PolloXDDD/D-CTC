@@ -1,0 +1,19 @@
+{
+  "randomized_addresses": 256,
+  "early_bits": 16384,
+  "early_matches": 8211,
+  "signed_alignment": 0.0023193359375,
+  "max_abs_alignment_given_early": 0.1085205078125,
+  "conditional_null_sd": 0.008482788893111177,
+  "tail_assignments": "92186720455357876376704374086993757473439063584692474175216068888540510945280",
+  "all_assignments": "115792089237316195423570985008687907853269984665640564039457584007913129639936",
+  "exact_two_sided_p": 0.7961400563938436,
+  "screen_flag": false,
+  "early_shifted_alignment": 0.0001220703125,
+  "late_write_accuracy": 0.98028564453125,
+  "late_shifted_alignment": 0.0572509765625,
+  "old_zero_rate": 0.95062255859375,
+  "controls_pass": true,
+  "committed_to_scheduled_seconds": 105.0,
+  "scheduled_to_late_submission_seconds": 14.438585
+}

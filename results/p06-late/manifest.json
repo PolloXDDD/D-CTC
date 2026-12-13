@@ -1,0 +1,301 @@
+{
+  "protocol": "p06b",
+  "provider": "IBM Quantum",
+  "backend": "ibm_fez",
+  "layout": [
+    22,
+    58,
+    142,
+    147,
+    114,
+    122,
+    98,
+    94,
+    23,
+    71,
+    143,
+    137,
+    115,
+    123,
+    111,
+    95
+  ],
+  "shots_per_pub": 64,
+  "bits_low_to_high": "ABCDEFGHabcdefgh",
+  "circuit_key": [
+    "slot",
+    "word"
+  ],
+  "shuffle_seed": 2026121366,
+  "schedule": [
+    {
+      "block": 0,
+      "slot": 25,
+      "word": 163
+    },
+    {
+      "block": 0,
+      "slot": 8,
+      "word": 238
+    },
+    {
+      "block": 0,
+      "slot": 31,
+      "word": 111
+    },
+    {
+      "block": 0,
+      "slot": 12,
+      "word": 90
+    },
+    {
+      "block": 0,
+      "slot": 1,
+      "word": 44
+    },
+    {
+      "block": 0,
+      "slot": 4,
+      "word": 46
+    },
+    {
+      "block": 0,
+      "slot": 16,
+      "word": 65
+    },
+    {
+      "block": 0,
+      "slot": 19,
+      "word": 124
+    },
+    {
+      "block": 0,
+      "slot": 15,
+      "word": 49
+    },
+    {
+      "block": 0,
+      "slot": 3,
+      "word": 12
+    },
+    {
+      "block": 0,
+      "slot": 18,
+      "word": 245
+    },
+    {
+      "block": 0,
+      "slot": 29,
+      "word": 201
+    },
+    {
+      "block": 0,
+      "slot": 24,
+      "word": 5
+    },
+    {
+      "block": 0,
+      "slot": 11,
+      "word": 56
+    },
+    {
+      "block": 0,
+      "slot": 21,
+      "word": 198
+    },
+    {
+      "block": 0,
+      "slot": 28,
+      "word": 147
+    },
+    {
+      "block": 0,
+      "slot": 20,
+      "word": 39
+    },
+    {
+      "block": 0,
+      "slot": 17,
+      "word": 137
+    },
+    {
+      "block": 0,
+      "slot": 7,
+      "word": 47
+    },
+    {
+      "block": 0,
+      "slot": 5,
+      "word": 34
+    },
+    {
+      "block": 0,
+      "slot": 0,
+      "word": 57
+    },
+    {
+      "block": 0,
+      "slot": 2,
+      "word": 103
+    },
+    {
+      "block": 0,
+      "slot": 30,
+      "word": 220
+    },
+    {
+      "block": 0,
+      "slot": 27,
+      "word": 6
+    },
+    {
+      "block": 0,
+      "slot": 14,
+      "word": 158
+    },
+    {
+      "block": 0,
+      "slot": 23,
+      "word": 244
+    },
+    {
+      "block": 0,
+      "slot": 9,
+      "word": 239
+    },
+    {
+      "block": 0,
+      "slot": 26,
+      "word": 119
+    },
+    {
+      "block": 0,
+      "slot": 13,
+      "word": 111
+    },
+    {
+      "block": 0,
+      "slot": 6,
+      "word": 96
+    },
+    {
+      "block": 0,
+      "slot": 22,
+      "word": 69
+    },
+    {
+      "block": 0,
+      "slot": 10,
+      "word": 119
+    }
+  ],
+  "options": {
+    "max_execution_time": 30,
+    "environment": {
+      "job_tags": [
+        "dctc-p06-late"
+      ]
+    },
+    "execution": {
+      "init_qubits": true,
+      "meas_type": "classified"
+    },
+    "twirling": {
+      "enable_gates": false,
+      "enable_measure": false
+    },
+    "dynamical_decoupling": {
+      "enable": false
+    }
+  },
+  "versions": {
+    "qiskit": "2.6.3",
+    "qiskit-ibm-runtime": "0.52.1"
+  },
+  "device_snapshot": {
+    "dt_seconds": 4e-09,
+    "calibration_time": "2026-12-12T20:05:03-06:00",
+    "qubits": {
+      "22": {
+        "T1_seconds": 0.00015252339084514689,
+        "T2_seconds": 9.683128874829063e-05,
+        "readout_error": 0.001953125
+      },
+      "58": {
+        "T1_seconds": 0.00012767544916615848,
+        "T2_seconds": 0.0001347522136049733,
+        "readout_error": 0.003173828125
+      },
+      "142": {
+        "T1_seconds": 0.00021928925671393836,
+        "T2_seconds": 0.00022308367602274788,
+        "readout_error": 0.0045166015625
+      },
+      "147": {
+        "T1_seconds": 0.00020482479654521603,
+        "T2_seconds": 9.480647050037186e-05,
+        "readout_error": 0.0040283203125
+      },
+      "114": {
+        "T1_seconds": 0.00012609052118851754,
+        "T2_seconds": 0.00010436002405623768,
+        "readout_error": 0.0047607421875
+      },
+      "122": {
+        "T1_seconds": 0.0001486471176599431,
+        "T2_seconds": 6.986361028208608e-05,
+        "readout_error": 0.0047607421875
+      },
+      "98": {
+        "T1_seconds": 0.00014289392553625864,
+        "T2_seconds": 1.8500438835296625e-05,
+        "readout_error": 0.0048828125
+      },
+      "94": {
+        "T1_seconds": 0.00019910732179284318,
+        "T2_seconds": 6.379467939388179e-05,
+        "readout_error": 0.0047607421875
+      },
+      "23": {
+        "T1_seconds": 0.00019628703613078642,
+        "T2_seconds": 6.895894878164538e-05,
+        "readout_error": 0.0048828125
+      },
+      "71": {
+        "T1_seconds": 0.0002537199756148078,
+        "T2_seconds": 0.00014187861242463446,
+        "readout_error": 0.005859375
+      },
+      "143": {
+        "T1_seconds": 0.00019318770389449637,
+        "T2_seconds": 0.00014809366420433565,
+        "readout_error": 0.005126953125
+      },
+      "137": {
+        "T1_seconds": 0.00017368208164301354,
+        "T2_seconds": 0.00015199470711874368,
+        "readout_error": 0.0047607421875
+      },
+      "115": {
+        "T1_seconds": 0.00012199059438735576,
+        "T2_seconds": 0.00013132412786959834,
+        "readout_error": 0.0067138671875
+      },
+      "123": {
+        "T1_seconds": 0.00014420295818786102,
+        "T2_seconds": 0.00014833509844804364,
+        "readout_error": 0.0068359375
+      },
+      "111": {
+        "T1_seconds": 0.0001503869586446643,
+        "T2_seconds": 0.00011075535419745295,
+        "readout_error": 0.0072021484375
+      },
+      "95": {
+        "T1_seconds": 0.00011943021062393404,
+        "T2_seconds": 0.00014139983486726013,
+        "readout_error": 0.0081787109375
+      }
+    }
+  }
+}
