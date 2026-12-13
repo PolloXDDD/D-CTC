@@ -1,0 +1,78 @@
+{
+  "checks": {
+    "stored_word": 2048,
+    "route_and_mask": 2048,
+    "response": 2048,
+    "silent_path": 2048,
+    "clock_positive": 2048
+  },
+  "checks_passed": true,
+  "seconds_between_queue_and_reply": 715.986239,
+  "first_round": 6724982,
+  "first_nist": "2026-12-13T16:48:00+00:00",
+  "n": 2048,
+  "groups": [
+    [
+      126,
+      63,
+      34
+    ],
+    [
+      120,
+      59,
+      27
+    ],
+    [
+      132,
+      76,
+      40
+    ],
+    [
+      118,
+      59,
+      30
+    ],
+    [
+      137,
+      65,
+      38
+    ],
+    [
+      106,
+      70,
+      30
+    ],
+    [
+      134,
+      52,
+      27
+    ],
+    [
+      123,
+      74,
+      32
+    ]
+  ],
+  "connected": 996,
+  "interrupted": 1052,
+  "hits_connected": 258,
+  "hits_interrupted": 260,
+  "connected_rate": 0.25903614457831325,
+  "interrupted_rate": 0.24714828897338403,
+  "difference": 0.01188785560492922,
+  "pooled_rate": 0.2529296875,
+  "stratified": {
+    "observed": 258,
+    "expected": 251.58984375,
+    "upper_p": 0.2731569919052397,
+    "two_sided_p": 0.5403414044862223
+  },
+  "whole_pulse": {
+    "observed": 258,
+    "expected": 251.875,
+    "permutations": 40320,
+    "upper_p": 0.27601686507936507,
+    "two_sided_p": 0.512921626984127
+  },
+  "quarter_two_sided_p": 0.7789758515253704
+}

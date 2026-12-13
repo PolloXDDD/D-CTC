@@ -1,0 +1,32 @@
+{
+  "n_active": 996,
+  "hits": 258,
+  "q_upper": 0.2927581549489447,
+  "p_at_limit": 0.009999999999999964,
+  "iid_trial_fraction_upper": 0.05701087326525959,
+  "all_connected_match_by_minute": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "iid_whole_minute_fraction_upper_if_none": 0.4376586748096509,
+  "adjacent_nist_precommitments": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "delivery_ns": [
+    1817,
+    2827.0,
+    214647
+  ]
+}
