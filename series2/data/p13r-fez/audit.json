@@ -1,0 +1,11 @@
+{
+  "job_id": "dcf4u75orb1c738un310",
+  "QASM_matches": 720,
+  "sha256_refetched": "f8cae19f88163a245b2845bcbb547d669cc3cc55ed1df55286a6041b827de0e2",
+  "QPU_charge_seconds": 18,
+  "timestamps_utc": {
+    "created": "2026-12-13T07:54:04.463284+00:00",
+    "running": "2026-12-13T07:54:05.762554+00:00",
+    "finished": "2026-12-13T07:55:23.006393+00:00"
+  }
+}
