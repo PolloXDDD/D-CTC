@@ -1,0 +1,1066 @@
+{
+  "single": {
+    "samples": 100000,
+    "time_span_ns": [
+      -9937.2,
+      10062.6
+    ],
+    "raw_pre_min_ns": -6968.8,
+    "same_phase_pre_mv": [
+      -12.0937,
+      -12.0937,
+      -12.2188,
+      -11.9844,
+      -12.125,
+      -12.0,
+      -11.6094,
+      -12.0625,
+      -11.9219
+    ],
+    "phase_ns": 31.2,
+    "pre_control_by_lag_ns": {
+      "950": {
+        "r": 0.18991584,
+        "rms_difference_mv": 4.01379
+      },
+      "1000": {
+        "r": 0.99436564,
+        "rms_difference_mv": 0.332635
+      },
+      "1050": {
+        "r": 0.18124513,
+        "rms_difference_mv": 4.010144
+      }
+    },
+    "measurements": [
+      {
+        "cycles_back": 0,
+        "positive_ns_mv": [
+          [
+            2.8,
+            175.641
+          ],
+          [
+            15.6,
+            338.359
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.8,
+            -32.8906
+          ],
+          [
+            66.8,
+            -17.9375
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 20.06255,
+        "gap_ns": 31.2,
+        "negative_peak_separation_ns": 20.0
+      },
+      {
+        "cycles_back": 1,
+        "positive_ns_mv": [
+          [
+            2.8,
+            168.12537
+          ],
+          [
+            15.6,
+            330.03087
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.8,
+            -33.85935
+          ],
+          [
+            67.0,
+            -18.92185
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.4375,
+        "gap_ns": 31.2,
+        "negative_peak_separation_ns": 20.2
+      },
+      {
+        "cycles_back": 2,
+        "positive_ns_mv": [
+          [
+            2.6,
+            168.09375
+          ],
+          [
+            15.4,
+            329.766
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.8,
+            -33.781225
+          ],
+          [
+            68.4,
+            -19.14063
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.40622,
+        "gap_ns": 31.4,
+        "negative_peak_separation_ns": 21.6
+      },
+      {
+        "cycles_back": 3,
+        "positive_ns_mv": [
+          [
+            2.8,
+            168.03162
+          ],
+          [
+            15.6,
+            330.03087
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.6,
+            -33.656225
+          ],
+          [
+            66.8,
+            -19.20313
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.43751,
+        "gap_ns": 31.0,
+        "negative_peak_separation_ns": 20.2
+      },
+      {
+        "cycles_back": 4,
+        "positive_ns_mv": [
+          [
+            2.8,
+            168.25037
+          ],
+          [
+            15.6,
+            329.93712
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.8,
+            -33.718725
+          ],
+          [
+            66.4,
+            -18.85933
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.37498,
+        "gap_ns": 31.2,
+        "negative_peak_separation_ns": 19.6
+      },
+      {
+        "cycles_back": 5,
+        "positive_ns_mv": [
+          [
+            3.0,
+            167.81237
+          ],
+          [
+            15.6,
+            329.64025
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.6,
+            -33.6406
+          ],
+          [
+            68.8,
+            -18.73433
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.25001,
+        "gap_ns": 31.0,
+        "negative_peak_separation_ns": 22.2
+      },
+      {
+        "cycles_back": 6,
+        "positive_ns_mv": [
+          [
+            2.8,
+            167.641
+          ],
+          [
+            15.6,
+            329.984
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.8,
+            -33.656225
+          ],
+          [
+            68.8,
+            -19.2187
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.375,
+        "gap_ns": 31.2,
+        "negative_peak_separation_ns": 22.0
+      },
+      {
+        "cycles_back": 7,
+        "positive_ns_mv": [
+          [
+            2.6,
+            167.8125
+          ],
+          [
+            15.4,
+            329.78162
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.8,
+            -33.593725
+          ],
+          [
+            66.8,
+            -19.03125
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.34377,
+        "gap_ns": 31.4,
+        "negative_peak_separation_ns": 20.0
+      },
+      {
+        "cycles_back": 8,
+        "positive_ns_mv": [
+          [
+            2.6,
+            168.25
+          ],
+          [
+            15.6,
+            329.609
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.6,
+            -33.531225
+          ],
+          [
+            66.8,
+            -19.45313
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.32812,
+        "gap_ns": 31.0,
+        "negative_peak_separation_ns": 20.2
+      },
+      {
+        "cycles_back": 9,
+        "positive_ns_mv": [
+          [
+            3.0,
+            168.0155
+          ],
+          [
+            15.6,
+            330.21837
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            46.8,
+            -34.17185
+          ],
+          [
+            68.8,
+            -18.93745
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.20312,
+        "gap_ns": 31.2,
+        "negative_peak_separation_ns": 22.0
+      }
+    ]
+  },
+  "tau_15": {
+    "samples": 100000,
+    "time_span_ns": [
+      -9862.4,
+      10137.4
+    ],
+    "raw_pre_min_ns": -6943.2,
+    "same_phase_pre_mv": [
+      -12.4219,
+      -11.8125,
+      -12.625,
+      -12.3438,
+      -12.5156,
+      -11.9063,
+      -12.3906,
+      -12.4688,
+      -11.8438
+    ],
+    "phase_ns": 56.8,
+    "pre_control_by_lag_ns": {
+      "950": {
+        "r": -0.30204265,
+        "rms_difference_mv": 4.972681
+      },
+      "1000": {
+        "r": 0.99334501,
+        "rms_difference_mv": 0.351936
+      },
+      "1050": {
+        "r": -0.31563826,
+        "rms_difference_mv": 4.959971
+      }
+    },
+    "measurements": [
+      {
+        "cycles_back": 0,
+        "positive_ns_mv": [
+          [
+            3.0,
+            333.891
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            -6943.2,
+            -12.625
+          ],
+          [
+            76.4,
+            -26.4531
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 17.39062,
+        "gap_ns": -6946.2,
+        "negative_peak_separation_ns": 7019.6
+      },
+      {
+        "cycles_back": 1,
+        "positive_ns_mv": [
+          [
+            3.0,
+            329.42225
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            76.0,
+            -27.7344
+          ],
+          [
+            100.8,
+            -21.5781
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.46876,
+        "gap_ns": 73.0,
+        "negative_peak_separation_ns": 24.8
+      },
+      {
+        "cycles_back": 2,
+        "positive_ns_mv": [
+          [
+            3.0,
+            329.34413
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            76.4,
+            -27.6406
+          ],
+          [
+            100.8,
+            -21.3437
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.60937,
+        "gap_ns": 73.4,
+        "negative_peak_separation_ns": 24.4
+      },
+      {
+        "cycles_back": 3,
+        "positive_ns_mv": [
+          [
+            3.0,
+            329.141
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            75.8,
+            -27.62497
+          ],
+          [
+            99.8,
+            -21.57815
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.48437,
+        "gap_ns": 72.8,
+        "negative_peak_separation_ns": 24.0
+      },
+      {
+        "cycles_back": 4,
+        "positive_ns_mv": [
+          [
+            3.0,
+            328.9535
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            76.4,
+            -27.56247
+          ],
+          [
+            100.2,
+            -21.7813
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.54688,
+        "gap_ns": 73.4,
+        "negative_peak_separation_ns": 23.8
+      },
+      {
+        "cycles_back": 5,
+        "positive_ns_mv": [
+          [
+            3.0,
+            329.06287
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            75.6,
+            -27.75005
+          ],
+          [
+            100.4,
+            -21.4687
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.51562,
+        "gap_ns": 72.6,
+        "negative_peak_separation_ns": 24.8
+      },
+      {
+        "cycles_back": 6,
+        "positive_ns_mv": [
+          [
+            3.0,
+            328.93787
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            76.4,
+            -27.84372
+          ],
+          [
+            100.6,
+            -21.6562
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.578125,
+        "gap_ns": 73.4,
+        "negative_peak_separation_ns": 24.2
+      },
+      {
+        "cycles_back": 7,
+        "positive_ns_mv": [
+          [
+            3.0,
+            328.98475
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            75.8,
+            -27.67185
+          ],
+          [
+            100.4,
+            -21.7343
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.28125,
+        "gap_ns": 72.8,
+        "negative_peak_separation_ns": 24.6
+      },
+      {
+        "cycles_back": 8,
+        "positive_ns_mv": [
+          [
+            3.0,
+            328.85975
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            76.4,
+            -27.92185
+          ],
+          [
+            101.2,
+            -21.4844
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.26563,
+        "gap_ns": 73.4,
+        "negative_peak_separation_ns": 24.8
+      },
+      {
+        "cycles_back": 9,
+        "positive_ns_mv": [
+          [
+            3.0,
+            329.28163
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            75.8,
+            -27.65622
+          ],
+          [
+            100.0,
+            -21.46875
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.20313,
+        "gap_ns": 72.8,
+        "negative_peak_separation_ns": 24.2
+      }
+    ]
+  },
+  "tau_25": {
+    "samples": 100000,
+    "time_span_ns": [
+      -9862.4,
+      10137.4
+    ],
+    "raw_pre_min_ns": -6932.6,
+    "same_phase_pre_mv": [
+      -9.875,
+      -10.0469,
+      -10.1406,
+      -9.8125,
+      -9.75,
+      -9.6875,
+      -9.76562,
+      -9.9375,
+      -9.9375
+    ],
+    "phase_ns": 67.4,
+    "pre_control_by_lag_ns": {
+      "950": {
+        "r": -0.20541439,
+        "rms_difference_mv": 4.308236
+      },
+      "1000": {
+        "r": 0.99215052,
+        "rms_difference_mv": 0.344553
+      },
+      "1050": {
+        "r": -0.21633068,
+        "rms_difference_mv": 4.295434
+      }
+    },
+    "measurements": [
+      {
+        "cycles_back": 0,
+        "positive_ns_mv": [
+          [
+            2.6,
+            333.609
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            65.6,
+            -12.2344
+          ],
+          [
+            75.6,
+            -27.2656
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 15.04685,
+        "gap_ns": 63.0,
+        "negative_peak_separation_ns": 10.0
+      },
+      {
+        "cycles_back": 1,
+        "positive_ns_mv": [
+          [
+            2.8,
+            328.4995
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            78.4,
+            -24.93755
+          ],
+          [
+            110.4,
+            -23.7969
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.5,
+        "gap_ns": 75.6,
+        "negative_peak_separation_ns": 32.0
+      },
+      {
+        "cycles_back": 2,
+        "positive_ns_mv": [
+          [
+            2.6,
+            328.89025
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            78.4,
+            -24.7813
+          ],
+          [
+            110.4,
+            -24.0313
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.53126,
+        "gap_ns": 75.8,
+        "negative_peak_separation_ns": 32.0
+      },
+      {
+        "cycles_back": 3,
+        "positive_ns_mv": [
+          [
+            2.6,
+            328.59338
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            79.0,
+            -24.42185
+          ],
+          [
+            110.4,
+            -23.4687
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.56249,
+        "gap_ns": 76.4,
+        "negative_peak_separation_ns": 31.4
+      },
+      {
+        "cycles_back": 4,
+        "positive_ns_mv": [
+          [
+            2.6,
+            328.64025
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            78.4,
+            -24.671925
+          ],
+          [
+            110.4,
+            -23.7969
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.54687,
+        "gap_ns": 75.8,
+        "negative_peak_separation_ns": 32.0
+      },
+      {
+        "cycles_back": 5,
+        "positive_ns_mv": [
+          [
+            2.6,
+            328.984
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            78.4,
+            -24.640675
+          ],
+          [
+            110.4,
+            -23.5781
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.35938,
+        "gap_ns": 75.8,
+        "negative_peak_separation_ns": 32.0
+      },
+      {
+        "cycles_back": 6,
+        "positive_ns_mv": [
+          [
+            2.6,
+            328.71838
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            79.0,
+            -24.49998
+          ],
+          [
+            110.0,
+            -23.7031
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.46876,
+        "gap_ns": 76.4,
+        "negative_peak_separation_ns": 31.0
+      },
+      {
+        "cycles_back": 7,
+        "positive_ns_mv": [
+          [
+            2.6,
+            328.49963
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            78.0,
+            -24.39065
+          ],
+          [
+            110.0,
+            -23.9531
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.40626,
+        "gap_ns": 75.4,
+        "negative_peak_separation_ns": 32.0
+      },
+      {
+        "cycles_back": 8,
+        "positive_ns_mv": [
+          [
+            2.8,
+            328.60887
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            78.4,
+            -24.56255
+          ],
+          [
+            110.0,
+            -23.6719
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.35938,
+        "gap_ns": 75.6,
+        "negative_peak_separation_ns": 31.6
+      },
+      {
+        "cycles_back": 9,
+        "positive_ns_mv": [
+          [
+            2.6,
+            329.12463
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            78.4,
+            -24.4688
+          ],
+          [
+            110.4,
+            -23.7813
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.28124,
+        "gap_ns": 75.8,
+        "negative_peak_separation_ns": 32.0
+      }
+    ]
+  },
+  "tau_35": {
+    "samples": 100000,
+    "time_span_ns": [
+      -9862.4,
+      10137.4
+    ],
+    "raw_pre_min_ns": -7921.4,
+    "same_phase_pre_mv": [
+      -8.875,
+      -9.04688,
+      -8.20313,
+      -8.35938,
+      -8.64062,
+      -8.32813,
+      -8.375,
+      -7.90625,
+      -8.21875
+    ],
+    "phase_ns": 78.6,
+    "pre_control_by_lag_ns": {
+      "950": {
+        "r": -0.01915959,
+        "rms_difference_mv": 3.674907
+      },
+      "1000": {
+        "r": 0.99089141,
+        "rms_difference_mv": 0.34647
+      },
+      "1050": {
+        "r": -0.01775495,
+        "rms_difference_mv": 3.644749
+      }
+    },
+    "measurements": [
+      {
+        "cycles_back": 0,
+        "positive_ns_mv": [
+          [
+            2.4,
+            332.813
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            -7921.4,
+            -9.04688
+          ],
+          [
+            84.8,
+            -21.0313
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 13.84375,
+        "gap_ns": -7923.8,
+        "negative_peak_separation_ns": 8006.2
+      },
+      {
+        "cycles_back": 1,
+        "positive_ns_mv": [
+          [
+            2.4,
+            328.04738
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            89.6,
+            -19.875025
+          ],
+          [
+            135.0,
+            -17.40623
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.42188,
+        "gap_ns": 87.2,
+        "negative_peak_separation_ns": 45.4
+      },
+      {
+        "cycles_back": 2,
+        "positive_ns_mv": [
+          [
+            2.4,
+            327.76613
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            89.4,
+            -19.968725
+          ],
+          [
+            134.0,
+            -16.96875
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.5625,
+        "gap_ns": 87.0,
+        "negative_peak_separation_ns": 44.6
+      },
+      {
+        "cycles_back": 3,
+        "positive_ns_mv": [
+          [
+            2.4,
+            327.78175
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            89.4,
+            -20.374975
+          ],
+          [
+            134.4,
+            -17.18747
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.51563,
+        "gap_ns": 87.0,
+        "negative_peak_separation_ns": 45.0
+      },
+      {
+        "cycles_back": 4,
+        "positive_ns_mv": [
+          [
+            2.4,
+            328.21925
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            89.2,
+            -19.984375
+          ],
+          [
+            135.0,
+            -17.04693
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.54688,
+        "gap_ns": 86.8,
+        "negative_peak_separation_ns": 45.8
+      },
+      {
+        "cycles_back": 5,
+        "positive_ns_mv": [
+          [
+            2.4,
+            328.14113
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            89.2,
+            -20.078125
+          ],
+          [
+            134.0,
+            -17.62505
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.4375,
+        "gap_ns": 86.8,
+        "negative_peak_separation_ns": 44.8
+      },
+      {
+        "cycles_back": 6,
+        "positive_ns_mv": [
+          [
+            2.4,
+            328.09425
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            89.6,
+            -19.76565
+          ],
+          [
+            134.0,
+            -17.32815
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.62499,
+        "gap_ns": 87.2,
+        "negative_peak_separation_ns": 44.4
+      },
+      {
+        "cycles_back": 7,
+        "positive_ns_mv": [
+          [
+            2.2,
+            327.92175
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            89.2,
+            -19.890625
+          ],
+          [
+            135.6,
+            -17.17188
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.46875,
+        "gap_ns": 87.0,
+        "negative_peak_separation_ns": 46.4
+      },
+      {
+        "cycles_back": 8,
+        "positive_ns_mv": [
+          [
+            2.4,
+            328.07863
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            89.2,
+            -20.15625
+          ],
+          [
+            134.0,
+            -17.87505
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.34375,
+        "gap_ns": 86.8,
+        "negative_peak_separation_ns": 44.8
+      },
+      {
+        "cycles_back": 9,
+        "positive_ns_mv": [
+          [
+            2.4,
+            328.063
+          ]
+        ],
+        "negative_ns_mv": [
+          [
+            89.2,
+            -20.453125
+          ],
+          [
+            134.0,
+            -17.96875
+          ]
+        ],
+        "pre_abs_max_around_median_mv": 1.20316,
+        "gap_ns": 86.8,
+        "negative_peak_separation_ns": 44.8
+      }
+    ]
+  }
+}

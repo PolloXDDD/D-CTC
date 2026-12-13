@@ -13,5 +13,6 @@ The [first-series directory](../../results/) holds a separate archive. The [comb
 - [P14](p14-spins/) preserves counts grouped by published experiment, detector epoch, herald sign, local settings and two outcomes, before local sign alignment. Reacquire the underlying archives as described in the [spin report](../reports/14-spins.md).
 - [P15](p15-rotation/) holds an unaltered tab-separated optical table from Schreiber and colleagues, a three-column extract from IERS and the separate analytic calculation. [Source credit and terms](../reports/15-rotation.md).
 - [P16](p16-switch/) holds integrated detector values from Strömberg and colleagues, aggregated over the two polarization outcomes within each port. The columns include dark fields as supplied. [Source credit, terms and calibration](../reports/16-switch.md).
+- [P19](p19-mirror/) gives times in nanoseconds and amplitudes in millivolts for the uncorrected and background-subtracted extrema at the same port. The number of cycles back is zero for raw data. [Source and processing](../reports/19-mirror.md).
 
 [activity.json](activity.json) contains only public push timestamp, commit, branch and numeric event ID for the early second-series milestones. It is an observational record of the GitHub service, subject to the provider's clock and retention limits.

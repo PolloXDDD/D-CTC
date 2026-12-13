@@ -30,6 +30,7 @@ python -m dctc.analyze series2/data/p13-kingston
 python -m dctc.analyze series2/data/p17-kingston
 python -m dctc.analyze series2/data/p18-kingston
 python -m series2.diagnostics
+python -m series2.mirror
 python -m dctc.exchange_check
 ```
 
@@ -49,15 +50,16 @@ The chronology uses public activity fields retained at publication. Historical a
 
 ## Download checks for previously published science data
 
-The default paths use only archived files. These extra commands access 4TU, Figshare, IERS, USNO and Zenodo. The original archives are never run as programs.
+The default paths use only archived files. These extra commands access 4TU, Figshare, IERS, USNO, Zenodo and Springer Nature. The original archives are never run as programs.
 
 ```bash
 python -m series2.spins --download
 python -m series2.rotation --refresh
 python -m series2.optics --download
+python -m series2.mirror --download
 ```
 
-The Delft and optical archives have pinned SHA-256 values. IERS may revise historical values. A mismatch warrants comparing the data versions before drawing a scientific conclusion. Credits, licenses and the exact reductions are given in the [Delft](series2/reports/14-spins.md), [rotation](series2/reports/15-rotation.md) and [optical SWITCH](series2/reports/16-switch.md) reports.
+The Delft, optical SWITCH and time mirror archives have pinned SHA-256 values. IERS may revise historical values. A mismatch warrants comparing the data versions before drawing a scientific conclusion. Credits, licenses and the exact reductions are given in the [Delft](series2/reports/14-spins.md), [rotation](series2/reports/15-rotation.md), [optical SWITCH](series2/reports/16-switch.md) and [time mirror](series2/reports/19-mirror.md) reports.
 
 ## Authorized IBM operations
 

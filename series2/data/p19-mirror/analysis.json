@@ -1,0 +1,127 @@
+{
+  "single": {
+    "lag_1_input_ns_mv": [
+      [
+        2.8,
+        168.12537
+      ],
+      [
+        15.6,
+        330.03087
+      ]
+    ],
+    "lag_1_negative_ns_mv": [
+      [
+        46.8,
+        -33.85935
+      ],
+      [
+        67.0,
+        -18.92185
+      ]
+    ],
+    "lag_1_gap_ns": 31.2,
+    "lag_1_pre_max_mv": 1.4375,
+    "lag_1_separation_ns": 20.2,
+    "pre_r": 0.99436564,
+    "gap_range_ns": [
+      31.0,
+      31.4
+    ],
+    "separation_range_ns": [
+      19.6,
+      22.2
+    ],
+    "small_large_then_large_small": 10
+  },
+  "tau_15": {
+    "lag_1_input_ns_mv": [
+      [
+        3.0,
+        329.42225
+      ]
+    ],
+    "lag_1_negative_ns_mv": [
+      [
+        76.0,
+        -27.7344
+      ],
+      [
+        100.8,
+        -21.5781
+      ]
+    ],
+    "lag_1_gap_ns": 73.0,
+    "lag_1_pre_max_mv": 1.46876,
+    "lag_1_separation_ns": 24.8,
+    "pre_r": 0.99334501,
+    "gap_range_ns": [
+      72.6,
+      73.4
+    ],
+    "separation_range_ns": [
+      23.8,
+      24.8
+    ]
+  },
+  "tau_25": {
+    "lag_1_input_ns_mv": [
+      [
+        2.8,
+        328.4995
+      ]
+    ],
+    "lag_1_negative_ns_mv": [
+      [
+        78.4,
+        -24.93755
+      ],
+      [
+        110.4,
+        -23.7969
+      ]
+    ],
+    "lag_1_gap_ns": 75.6,
+    "lag_1_pre_max_mv": 1.5,
+    "lag_1_separation_ns": 32.0,
+    "pre_r": 0.99215052,
+    "gap_range_ns": [
+      75.4,
+      76.4
+    ],
+    "separation_range_ns": [
+      31.0,
+      32.0
+    ]
+  },
+  "tau_35": {
+    "lag_1_input_ns_mv": [
+      [
+        2.4,
+        328.04738
+      ]
+    ],
+    "lag_1_negative_ns_mv": [
+      [
+        89.6,
+        -19.875025
+      ],
+      [
+        135.0,
+        -17.40623
+      ]
+    ],
+    "lag_1_gap_ns": 87.2,
+    "lag_1_pre_max_mv": 1.42188,
+    "lag_1_separation_ns": 45.4,
+    "pre_r": 0.99089141,
+    "gap_range_ns": [
+      86.8,
+      87.2
+    ],
+    "separation_range_ns": [
+      44.4,
+      46.4
+    ]
+  }
+}
