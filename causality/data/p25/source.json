@@ -1,0 +1,25 @@
+{
+  "dataset": "10.5061/dryad.8kprr4z24",
+  "article": "10.1126/sciadv.aee9271",
+  "license": "CC0-1.0",
+  "version": "https://datadryad.org/api/v2/versions/448155",
+  "digests": {
+    "Fig4_input_setting0000_vs_probability.csv": "0b31ccca3d889bfc8c5399fdb2bc2948e5101db33769fc7a4dd78f11f80b9b02",
+    "Fig4_input_setting0001_vs_probability.csv": "42987780ece5289530814e3c95b1ddc83fc6b60944e73839c67ac9604dcf3080",
+    "Fig4_input_setting0010_vs_probability.csv": "773d0d80400bee2decc494f0d5b5c53e8172b7b30983e74bd8c8656257437ffc",
+    "Fig4_input_setting0011_vs_probability.csv": "5d71de8e0f3507dced6c4c64bf823a8a3667d08c574fc2ade6537156bcf7de97",
+    "Fig4_input_setting0100_vs_probability.csv": "0177e7109887fd5f9118eb39ac89b5a350e98a4ec10f17d71a58e6933d1b7a10",
+    "Fig4_input_setting0101_vs_probability.csv": "cc60a6518b8f618a2b50ec7ade81a1f3d347dcc81d00355d1e03b506c2ce1e42",
+    "Fig4_input_setting0110_vs_probability.csv": "44a87a231a900d348c1aa9a3ebce477fad1e6b6129b90afc665670acdac77cab",
+    "Fig4_input_setting0111_vs_probability.csv": "2ba750ef79cf5391eda23e45e7b222c234e8001db2390cd01105ab09afe295f3",
+    "Fig4_input_setting1000_vs_probability.csv": "034e6d4a71c1a985166fd6a8bc012ec3eb90c94f020dbf72f151d7f547981611",
+    "Fig4_input_setting1001_vs_probability.csv": "6be2d8c1b99fef2467957721bd1b76338cc287252d6f3144beca349073dced3e",
+    "Fig4_input_setting1010_vs_probability.csv": "797b3203c11557050e9635bfacbf94f5693a24e64bdfa2a8ee4252604af9b87c",
+    "Fig4_input_setting1011_vs_probability.csv": "80ae2eb5565b451bd13715fb86a1419f2a79db19f2c9fd94d9d75583735027a0",
+    "Fig4_input_setting1100_vs_probability.csv": "229e326e5bdb741cd9efa21e59c92c9a7a93311cd74661dbb7c582a887fb1479",
+    "Fig4_input_setting1101_vs_probability.csv": "b08fb91bca592dcd5ae1a273a217e5b1e448d2c842c2d0434427c6b4499bc4fc",
+    "Fig4_input_setting1110_vs_probability.csv": "a1c6a63c442105539e46ea32bf63e596c219cdbf8875e7748295a6dacba24281",
+    "Fig4_input_setting1111_vs_probability.csv": "a42dba942690c4d4cf36edb5f2cfa7bc91b017dc99049b0b2dcde7b613db6dc0"
+  },
+  "combined_sha256": "29cba4578bd49c01dac89801f78d1599344f8212e67793e2bf6158c8068096a0"
+}

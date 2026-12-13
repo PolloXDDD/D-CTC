@@ -136,3 +136,17 @@ python -c 'from classical.atomic import analyze; from pathlib import Path; print
 ```
 
 Retain every partial file on failure. Record the acquisition times and flags from the command. The CSV row contains the address role, the starting byte, the two early reads, the late choice, the byte returned by the locked addition, both final reads, instruction attempt counts, two time differences in ticks, and the timing failure flag. The hosted files use gzip with no source name or timestamp.
+
+## Photonic order and two-station communication
+
+The first three commands recompute the measured scores, then check the two sets of exact rational certificates without a numerical solver. The fourth downloads Dryad version 448155 and verifies the SHA-256 digest of every original probability table before comparing all 256 normalized-format rows to the local CSV.
+
+```bash
+python -S -m causality.photons | cmp - causality/data/p25/scores.json
+python -S -m causality.orders
+python -S -m causality.relay
+python -m causality.photons --download | cmp - causality/data/p25/scores.json
+python -m pytest -q tests/test_photons.py
+```
+
+The optional commands `python -m causality.orders --solve` and `python -m causality.relay --solve` use SciPy to find bases and derive exact weights. A solver can return different optimal bases with the same certified endpoints. In each weight record [order, f, g, weight], order 12 means station one goes first. Its response is bit x1 of integer f. In order 21 the earlier response is bit x2. The later response is bit 2x1+x2 of g. Bit zero is least significant. Each dual vector uses the normalization constraint first, then output columns 00, 01 and 10 for each input row in increasing binary order. The maximum uses the negative objective. The fourth outcome is fixed by normalization.
