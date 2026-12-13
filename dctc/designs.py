@@ -92,3 +92,40 @@ DESIGNS["p02"] = Design(
     ("s", "k", "phase"),
     branch_swap,
 )
+
+
+def coherent_pair(j, sign, seed, arm):
+    """R is the single input and report port. C has no measurement or feedforward."""
+    from math import pi
+
+    q = QuantumCircuit(2, 1, name="coherent_pair")
+    q.ry(sign * (2 * j - 1) * pi / 4, 0)
+    if seed:
+        q.x(1)
+    q.h(1)
+    q.barrier()
+    if arm in (0, 1):
+        q.swap(0, 1)
+        q.barrier()
+        q.ry(sign * pi / 4, 1)
+        q.cry(pi - sign * pi / 2, 0, 1)
+        q.barrier()
+        if arm == 1:
+            q.h(0)
+    else:
+        q.ry(sign * pi / 2, 0)
+    q.measure(0, 0)
+    return q
+
+
+DESIGNS["p03"] = Design(
+    "ibm_marrakesh",
+    (5, 6),
+    128,
+    12,
+    2026121303,
+    "Y",
+    tuple(product(range(2), (-1, 1), range(2), range(3))),
+    ("j", "sign", "seed", "arm"),
+    coherent_pair,
+)

@@ -100,6 +100,23 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p03":
+            check(
+                q.count_ops().get("measure") == 1
+                and q.count_ops().get("cz", 0) == (5 if row[3] != 2 else 0),
+                "check coherent entanglers and readout",
+            )
+            last = q.data[-1]
+            check(
+                last.operation.name == "measure"
+                and q.find_bit(last.qubits[0]).index == d.layout[0],
+                "unexpected measured port",
+            )
+            suffix = qasm3.dumps(q).split("barrier", 1)[1]
+            check(
+                prefixes.setdefault(row[1:], suffix) == suffix,
+                "label in analysis suffix",
+            )
         if name == "p02":
             branches = [g.operation for g in q.data if g.operation.name == "if_else"]
             check(
