@@ -100,6 +100,24 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p09":
+            check(
+                q.count_ops().get("cz") == (9 if row[3] == 2 else 5),
+                "coherent exchange count",
+            )
+            ports = [
+                q.find_bit(g.qubits[0]).index
+                for g in q.data
+                if g.operation.name == "measure"
+            ]
+            check(
+                ports == [d.layout[1], d.layout[2 if row[3] == 0 else 0]],
+                "wrong memory ports",
+            )
+            before = qasm3.dumps(q).split("barrier", 2)[:2]
+            check(
+                prefixes.setdefault(row[2], before) == before, "variable memory prefix"
+            )
         if name == "p08":
             check(
                 q.count_ops().get("cz") == 3 and q.count_ops().get("if_else") == 1,

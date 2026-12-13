@@ -373,3 +373,50 @@ DESIGNS["p08"] = Design(
     ("s", "k", "mask", "cut"),
     late_coin,
 )
+
+
+def weak_exchange(k, b, s, arm):
+    """Tag the input in a coherent memory, then vary the exchange angle."""
+    from math import pi
+
+    c, m, l = range(3)
+    q = QuantumCircuit(3, 2, name="weak_exchange")
+    if s:
+        q.x(c)
+    q.h(c)
+    q.barrier()
+    q.cx(c, m)
+    q.barrier()
+    if b:
+        q.x(l)
+    q.barrier()
+    theta = pi * k / 16
+    q.rxx(theta, c, l)
+    q.ryy(theta, c, l)
+    q.barrier()
+    if arm == 2:
+        q.ryy(-theta, c, l)
+        q.rxx(-theta, c, l)
+        q.barrier()
+    if arm == 0:
+        q.measure([m, l], [0, 1])
+    else:
+        q.h([m, c])
+        q.measure([m, c], [0, 1])
+    return q
+
+
+EXCHANGE_ROWS = tuple(product((0, 1, 2, 4, 8), range(2), range(2), range(2))) + tuple(
+    product((4, 8), range(2), range(2), (2,))
+)
+DESIGNS["p09"] = Design(
+    "ibm_fez",
+    (23, 24, 22),
+    80,
+    12,
+    2026121309,
+    "MV",
+    EXCHANGE_ROWS,
+    ("k", "b", "s", "arm"),
+    weak_exchange,
+)
