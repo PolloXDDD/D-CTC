@@ -1,0 +1,9 @@
+{
+  "job_id": "dcfcotfamn1s73asobl0",
+  "status": "DONE",
+  "backend": "ibm_fez",
+  "shots": 36864,
+  "sha256_shots": "ce61227c1026c036e5fe2c819513b5c7744f3ac85f8497d594a07d519a20074b",
+  "created": "2026-12-13T10:48:53.969016-06:00",
+  "usage_seconds": 13
+}
