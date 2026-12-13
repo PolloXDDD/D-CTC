@@ -1,0 +1,104 @@
+"""Decode, verify, and summarize the provider's per-shot classical records."""
+
+import hashlib
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import t
+
+from .designs import DESIGNS
+
+
+def require(test, message):
+    if not test:
+        raise ValueError(message)
+
+
+def read_run(folder):
+    folder = Path(folder)
+    manifest = json.loads((folder / "manifest.json").read_text())
+    receipt = json.loads((folder / "receipt.json").read_text())
+    job = json.loads((folder / "job.json").read_text())
+    data = (folder / "shots.jsonl").read_bytes()
+    d = DESIGNS[manifest["protocol"]]
+    require(receipt["status"] == "DONE", "unfinished job")
+    require(receipt["job_id"] == job["job_id"], "unexpected job identifier")
+    require(receipt["backend"] == manifest["backend"] == d.backend, "backend mismatch")
+    require(
+        hashlib.sha256(data).hexdigest() == receipt["sha256_shots"], "digest mismatch"
+    )
+    require(manifest["bits_low_to_high"] == d.bits, "bit order mismatch")
+    require(manifest["schedule"] == list(d.schedule()), "schedule mismatch")
+    require(receipt["shots"] == len(manifest["schedule"]) * d.shots, "count mismatch")
+    pubs = []
+    for i, (row, line) in enumerate(
+        zip(manifest["schedule"], data.splitlines(), strict=True)
+    ):
+        record = json.loads(line)
+        strings = record["bitstrings"]
+        require(record["pub"] == i and len(strings) == d.shots, "invalid PUB")
+        require(
+            all(len(s) == len(d.bits) and set(s) <= {"0", "1"} for s in strings),
+            "invalid bits",
+        )
+        # Qiskit displays the most significant bit on the left.
+        arr = np.asarray([list(s[::-1]) for s in strings], dtype=np.int8).T
+        pubs.append((row, dict(zip(d.bits, arr, strict=True))))
+    return pubs
+
+
+def estimate(xs, level=0.99):
+    """Student interval for a collection of block contrasts, not individual shots."""
+    xs = np.array(xs, dtype=float)
+    require(len(xs) >= 2 and np.isfinite(xs).all(), "invalid block sample")
+    value = float(xs.mean())
+    margin = float(
+        t.ppf((1 + level) / 2, len(xs) - 1) * xs.std(ddof=1) / np.sqrt(len(xs))
+    )
+    return {
+        "mean": value,
+        "lo": value - margin,
+        "hi": value + margin,
+        "blocks": xs.tolist(),
+    }
+
+
+def match(x, y):
+    return 2.0 * (x == y).mean() - 1.0
+
+
+def p01(pubs):
+    blocks = defaultdict(lambda: defaultdict(list))
+    grouped = defaultdict(Counter)
+    for row, bits in pubs:
+        s, b, r = row["s"], row["b"], row["r"]
+        a, f = bits["A"], bits["F"]
+        selected, other = (bits["R"], bits["L"]) if r else (bits["L"], bits["R"])
+        w = b ^ r
+        scores = {
+            "A_vs_w": match(a, w),
+            "A_vs_s": match(a, s),
+            "F_vs_w": match(f, w),
+            "selected_vs_A": match(selected, a),
+            "other_vs_complement": match(other, 1 - w),
+        }
+        for label, val in scores.items():
+            blocks[label][row["block"]].append(val)
+        grouped[f"s={s},w={w}"].update(
+            shots=len(a), early_one=int(a.sum()), final_one=int(f.sum())
+        )
+    stats = {
+        label: estimate([np.mean(s[k]) for k in sorted(s)])
+        for label, s in blocks.items()
+    }
+    primary = stats["A_vs_w"]
+    return {
+        "stats": stats,
+        "counts": dict(grouped),
+        "screen_flag": abs(primary["mean"]) > 0.05
+        or primary["lo"] > 0
+        or primary["hi"] < 0,
+        "controls_pass": min(stats[k]["mean"] for k in ["A_vs_s", "F_vs_w"]) > 0.8,
+    }

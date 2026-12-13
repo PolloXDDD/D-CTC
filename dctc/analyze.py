@@ -1,0 +1,23 @@
+"""Replay locked contrasts from raw hardware data without IBM access."""
+
+import argparse
+import json
+from pathlib import Path
+
+from . import evidence
+
+ANALYSES = {"p01": evidence.p01}
+
+
+def analyze(folder):
+    folder = Path(folder)
+    protocol = json.loads((folder / "manifest.json").read_text())["protocol"]
+    data = ANALYSES[protocol](evidence.read_run(folder))
+    return json.dumps(data, indent=2, allow_nan=False) + "\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    args = parser.parse_args()
+    print(analyze(args.folder), end="")

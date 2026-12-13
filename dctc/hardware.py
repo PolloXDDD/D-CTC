@@ -10,14 +10,14 @@ import hashlib
 import json
 import logging
 import os
-from pathlib import Path
 import re
 import sys
 import warnings
 from importlib.metadata import version
+from pathlib import Path
 
-from qiskit import transpile, qasm3
-from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2, IBMBackend
+from qiskit import qasm3, transpile
+from qiskit_ibm_runtime import IBMBackend, QiskitRuntimeService, SamplerV2
 
 from .designs import DESIGNS
 
@@ -231,7 +231,7 @@ def main():
         except CheckFailed as exc:
             echo("Stopped:", str(exc))
             return 2
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - never expose SDK exception strings
             tb = exc.__traceback__
             frames = []
             while tb:
