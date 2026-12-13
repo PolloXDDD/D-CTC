@@ -11,6 +11,7 @@ The [first-series directory](../../results/) holds a separate archive. The [comb
 - **P21** reads E as the low bit and R as the high bit. There are two storage labels and two independent values expected at the E detector. The additional waiting time is 8,192 clock ticks. [Route definitions](../protocols/21-reference.md).
 - **P22** uses [early rows](p22-first/early.json) of the form [word, four elapsed times in ns]. [Late rows](p22-first/late.json) contain the queued word, route, mask, computed response, received byte in hexadecimal, read on the shut path and elapsed delivery time in ns. An empty hex string is end of stream. The [NIST public verification parameters](nist-signature.json) are derived from a public randomness beacon certificate. [Timing and signatures](../reports/22-packets.md).
 - **P23** records just the R sign, mapping 0 to +1 and 1 to −1. The angle index k runs from 0 to 7. Arm 0 reads X, arm 1 reads Z and arm 2 reads X after undoing the exchange. [Fourier contrasts](../protocols/23-harmonic.md).
+- **P26 and P27** record PMUV from least to most significant bit. P and M are the entering high and low labels saved on A and R in the main arm. U and V are the exiting high and low bits. The P26 reference uses P and M as its basis and sign guess. P27 slots 0–3 use the unmodified interaction, then slots 4–7 select 60°, 90°, 120° and 180°.
 
 ## External observations
 

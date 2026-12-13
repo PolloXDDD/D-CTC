@@ -36,5 +36,6 @@ Qiskit prints the high bit on the left. For example, the [P01 register](p01-fez/
 | [P20 and P20r](../series2/protocols/20-ensemble.md) | ER | Reference outcome, ordinary output. The carrier is never measured. |
 | [P21](../series2/protocols/21-reference.md) | ER | Crossed reference and companion bit. |
 | [P23](../series2/protocols/23-harmonic.md) | R | One ordinary output, X or Z depending on the arm. |
+| [P26](../series2/protocols/26-discrimination.md), [P27](../series2/protocols/27-turn.md) | PMUV | Stored input label and final counter. P26 includes a basis-limited reference. |
 
 [Reproduction steps](../REPRODUCING.md) include an alternative decoder built with only the Python standard library. A matching digest is evidence of record integrity against the index. It cannot certify the provider's physical gate sequence.
