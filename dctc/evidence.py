@@ -308,3 +308,43 @@ def p07(pubs):
         and min(stats[k]["mean"] for k in ["physical", "decoded"]) > 0.75
         and abs(stats["uncorrected"]["mean"] - 0.5) < 0.1,
     }
+
+
+def p08_block(rows):
+    scores = defaultdict(list)
+    for row, obs in rows:
+        k, mask, cut = (row[key] for key in ("k", "mask", "cut"))
+        a, b, u, f, l = (obs[key] for key in "ABUFL")
+        scores[f"B_{k}"].append(b.mean())
+        scores[f"U_{k}"].append(u.mean())
+        scores["write"].append((f == ((u if cut else b) ^ mask)).mean())
+        scores["vacated"].append((l == a).mean())
+        for key, x in (("A", a), ("F", f)):
+            scores[f"{key}_k{k}_cut{cut}"].append((x ^ mask).mean())
+            if k == 2:
+                scores[f"match_{key}_cut{cut}"].append(match(x, b ^ mask))
+    stats = {label: np.mean(values) for label, values in scores.items()}
+    for key in ("A", "F"):
+        stats[f"delta_{key}"] = (stats[f"{key}_k3_cut0"] - stats[f"{key}_k1_cut0"]) - (
+            stats[f"{key}_k3_cut1"] - stats[f"{key}_k1_cut1"]
+        )
+        stats[f"K_{key}"] = stats[f"match_{key}_cut0"] - stats[f"match_{key}_cut1"]
+    return stats
+
+
+def p08(pubs):
+    stats = block_estimates(pubs, p08_block)
+    flags = {
+        label: abs(stats[label]["mean"]) > 0.05
+        or stats[label]["lo"] > 0
+        or stats[label]["hi"] < 0
+        for label in ("delta_A", "K_A")
+    }
+    return {
+        "stats": stats,
+        "screen_flags": flags,
+        "controls_pass": stats["delta_F"]["mean"] > 0.35
+        and stats["K_F"]["mean"] > 0.75
+        and stats["write"]["mean"] > 0.9
+        and stats["vacated"]["mean"] > 0.8,
+    }

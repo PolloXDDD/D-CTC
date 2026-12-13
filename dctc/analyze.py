@@ -14,6 +14,7 @@ ANALYSES = {
     "p05": evidence.p05,
     "p05r": evidence.p05,
     "p07": evidence.p07,
+    "p08": evidence.p08,
 }
 
 
