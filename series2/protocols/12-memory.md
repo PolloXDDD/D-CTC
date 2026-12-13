@@ -1,0 +1,26 @@
+# P12 · Can a later, independently addressed write affect a committed read?
+
+**Prospective test on an ordinary computer.** The first series split external timing and continuity across two experiments. This test keeps a live anonymous memory mapping in one running process throughout a delayed external intervention. It needs no quantum computer. It tests a specific *classical* proposal, not a quantum state or an established way to bend spacetime.
+
+## Candidate boundary
+
+For each pair i, two locations L and R store bits before the read. A later external decision chooses one of the two locations at random and writes a separate fresh bit B there. The other location is left alone. Suppose reusing exactly that storage channel during a continuous lifetime allows information from the write to propagate back to just before the recorded read. For an ideal selected channel the map f_B(x)=B has a unique consistent bit B. The proposed law would have to alter the earlier record autonomously. For the untouched channel the identity map fixes every bit. We do not require a particular unselected value. No program computes a fixed point, adjusts the earlier bits, runs a feedback search, or predicts the challenge.
+
+The operating system provides persistent virtual addresses. It may move pages, change physical cores or use caches. The mapping is neither an identified DRAM cell nor a closed trajectory. No accepted physical coupling between different times at a virtual address is known. The conjecture under test is deliberately stronger than simply retaining information. A device in which only a specially engineered carrier can return lies outside this test.
+
+## Acquisition locked before recording
+
+1. Allocate one anonymous, writable mapping of 8,192 bytes for 4,096 pairs. At each byte measure the durations of two successive groups of 32 reads with the monotonic performance counter. Set the byte to one iff the second duration exceeds the first. This is an empirical source with possibly biased and highly correlated bits. It needs no assumption of physical randomness. Preserve both measured durations and the complete initial byte record. Do not retry because of biased bits. Keep the same mapping alive.
+2. Publish the entire initial record in one GitHub push to main. Use the timestamp T of the first push containing that file, as reported by the public activity API. Pin the first eligible drand chained-mainnet pulse at least 90 seconds later, using the [same rule and public key as P06](../../dctc/beacon.py). Use exactly 32 successive rounds starting there. Fetch them after the last release. Verify each BLS signature and SHA-256 digest and the chain between rounds. Verify the pulse sequence before any write. A delayed endpoint may be queried again only for those same rounds.
+3. In increasing round order read each digest most significant bit first. Each adjacent pair of bits gives a route r (0 selects left and 1 selects right), followed by payload B. Exactly 128 trials per round. Each trial controls a different position pair. Check the mapping against the initial file just before writing. Write B only at the selected position. Read all bytes again. Keep the full sequence, public push metadata, nominal release times, actual local timestamps, final bytes and measured process duration. Do not release virtual addresses or private host metadata.
+4. Require uninterrupted process and mapping lifetime, exact pre-write retention, all selected bits correct after write and all untouched bytes unchanged. Mark failures as inconclusive and retain failed records. Never substitute a later challenge, regenerate the initial record, remove trials based on agreement or run a second attempt to chase significance.
+
+## Decision and assumptions
+
+For original readings a₀,a₁ and intervention (r,B), let Y=(2B−1)(aᵣ−a₁₋ᵣ). The primary quantity D=ΣY/4096 is the difference in early match rates between selected and untouched locations. A selective perfect return with an independent untouched bit predicts D=1/2. A full write-back also requires 100% agreement on the selected side. These are different claims. A globally correlated change of both sides could evade the contrast while still changing the overall accuracy.
+
+Under the ordinary null, condition on the *entire* committed record. Given independent uniform challenge bits, each unequal pair contributes an independent fair sign. Equal pairs contribute zero and remain in the denominator. With M unequal pairs, the exact two-sided tail is
+
+    P(|sum Y| ≥ |s|) = 2^(-M) sum_{k=0}^M [|2k−M|≥|s|] binom(M,k).
+
+Report M, every round score, the overall D, this probability, the conditional null standard deviation √M/4096, and both match rates. Also give an exact two-sided binomial check of selected matches out of 4,096. Flag for investigation if either probability is below 0.005 (Bonferroni family level 0.01) or |D| exceeds 0.05. Report all outcomes. The challenge is cryptographically generated. The 32 signatures do not prove the 8,192 digest bits are physically independent. The tail is conditional on the explicit ideal digest assumption. GitHub and drand provide distinct external timing evidence subject to trust in their clocks and services. No clock, hash or small probability alone could certify a timelike worldline.
