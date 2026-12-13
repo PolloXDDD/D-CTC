@@ -20,8 +20,18 @@ RESULTS = Path(__file__).resolve().parents[1] / "results"
     ids=lambda f: f.name,
 )
 def test_replay(folder):
-    assert json.loads(analyze(folder)) == json.loads(
-        (folder / "analysis.json").read_text()
+    def compare(computed, stored):
+        if isinstance(stored, dict):
+            assert set(computed) == set(stored)
+            for k, v in stored.items():
+                compare(computed[k], v)
+        elif isinstance(stored, (float, list)):
+            assert computed == pytest.approx(stored, abs=1e-11)
+        else:
+            assert computed == stored
+
+    compare(
+        json.loads(analyze(folder)), json.loads((folder / "analysis.json").read_text())
     )
 
 

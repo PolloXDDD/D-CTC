@@ -1,6 +1,7 @@
 # Keep local accounts, credentials, and private IBM output outside this tree.
 .*
 !.gitignore
+!.gitattributes
 !.github/
 *apikey*
 *api_key*

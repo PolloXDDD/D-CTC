@@ -37,6 +37,16 @@ def audit_job(svc, folder):
         key = ",".join(str(row[name]) for name in manifest["circuit_key"])
         check(circuits[key] == qasm3.dumps(item.circuit), "QASM mismatch")
     result = job.result()
+    timing = []
+    for chunk in result.metadata["executor"].chunk_timing:
+        timing.append(
+            {
+                "start_utc": chunk.start.astimezone(UTC).isoformat(),
+                "stop_utc": chunk.stop.astimezone(UTC).isoformat(),
+                "pubs": [int(part.idx_item) for part in chunk.parts],
+                "unit_items": all(part.size == 1 for part in chunk.parts),
+            }
+        )
     encoded = "".join(
         json.dumps(
             {"pub": i, "bitstrings": p.data.c.get_bitstrings()}, separators=(",", ":")
@@ -66,7 +76,7 @@ def audit_job(svc, folder):
         "sha256_refetched": digest,
         "QPU_charge_seconds": use["qpu_charge_time_seconds"],
         "timestamps_utc": times,
-    }
+    }, timing
 
 
 def main():
@@ -81,7 +91,20 @@ def main():
             svc = connect()
             for receipt in sorted((ROOT / "results").glob("*/receipt.json")):
                 folder = receipt.parent
-                report = audit_job(svc, folder)
+                report, timing = audit_job(svc, folder)
+                time_path = folder / "timing.json"
+                if time_path.exists():
+                    check(timing == json.loads(time_path.read_text()), "timing changed")
+                else:
+                    write_json(time_path, timing)
+                ids = [i for chunk in timing for i in chunk["pubs"]]
+                echo(
+                    folder.name,
+                    "chunks",
+                    len(timing),
+                    "in manifest order",
+                    ids == list(range(report["QASM_matches"])),
+                )
                 dest = folder / "audit.json"
                 if dest.exists():
                     check(
