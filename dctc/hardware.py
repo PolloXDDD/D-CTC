@@ -100,6 +100,30 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p17":
+            operators = q.count_ops()
+            check(
+                operators.get("cz") == 39
+                and operators.get("if_else") == 3
+                and operators.get("measure") == 9,
+                "cycle resources",
+            )
+            parts = qasm3.dumps(q).split("barrier")
+            check(
+                len(parts) == 7
+                and prefixes.setdefault("cycle", parts[-2:]) == parts[-2:],
+                "cycle changed across settings",
+            )
+            ports = {
+                q.find_bit(g.clbits[0]).index: q.find_bit(g.qubits[0]).index
+                for g in q.data
+                if g.operation.name == "measure"
+            }
+            check(
+                [ports[j] for j in range(9)]
+                == [d.layout[k] for k in (1, 3, 5, 0, 2, 4, 0, 2, 4)],
+                "cycle ports",
+            )
         if name in {"p13", "p13r"}:
             seed, h, _, arm = row
             check(
@@ -380,7 +404,7 @@ def main():
             check(re.fullmatch("[a-z][a-z0-9-]{2,38}", args.run), "invalid run label")
             store = (
                 ROOT / "series2" / "data"
-                if args.protocol in {"p13", "p13r"}
+                if args.protocol in {"p13", "p13r", "p17"}
                 else ROOT / "results"
             )
             folder = store / args.run

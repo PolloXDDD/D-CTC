@@ -548,3 +548,66 @@ for protocol_name, backend_name, qubits, shuffle in (
         ("s", "h", "a", "arm"),
         dual_emission,
     )
+
+
+def three_cycle(arm, seed, choice):
+    """Move local carrier bits to memory, then apply a three-party interaction once."""
+    q = QuantumCircuit(6, 9, name="three_cycle")
+    for i, c in enumerate((0, 2, 4)):
+        if (seed >> i) & 1:
+            q.x(c)
+        if arm != 2:
+            q.h(c)
+            q.s(c)
+    q.barrier()
+    for c in (0, 2, 4):
+        q.cx(c, c + 1)
+        q.cx(c + 1, c)
+    q.barrier()
+    for i, c in enumerate((0, 2, 4)):
+        if arm == 1:
+            q.h(c)
+        elif (choice >> i) & 1:
+            q.x(c)
+    q.measure([0, 2, 4], [3, 4, 5])
+    q.barrier()
+    for i, c in enumerate((0, 2, 4)):
+        with q.if_test((q.clbits[3 + i], 1)):
+            q.x(c)
+            q.x(c + 1)
+    q.barrier()
+    q.measure([1, 3, 5], [0, 1, 2])
+    q.barrier()
+
+    def conjunction(inverted, plain):
+        q.x(inverted)
+        q.rccx(inverted, plain, 0)
+        q.x(inverted)
+
+    q.swap(0, 2)
+    q.swap(4, 5)
+    conjunction(4, 1)
+    q.swap(0, 2)
+    q.swap(2, 3)
+    conjunction(2, 4)
+    q.swap(4, 5)
+    q.swap(0, 4)
+    conjunction(1, 2)
+    q.swap(2, 3)
+    q.swap(0, 4)
+    q.barrier()
+    q.measure([0, 2, 4], [6, 7, 8])
+    return q
+
+
+DESIGNS["p17"] = Design(
+    "ibm_kingston",
+    (3, 4, 2, 1, 16, 23),
+    128,
+    12,
+    2026121317,
+    "ABCXYZDEF",
+    tuple(product((0,), (0, 7), range(8))) + tuple(product((1, 2), range(8), (0,))),
+    ("arm", "seed", "choice"),
+    three_cycle,
+)

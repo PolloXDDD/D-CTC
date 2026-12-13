@@ -1,0 +1,69 @@
+"""Score the three-party experiment from its returned classical registers."""
+
+from collections import defaultdict
+from statistics import mean
+
+import numpy as np
+
+from dctc.evidence import block_estimates, require
+
+
+def g(o):
+    """A is bit zero. Integer or array of measurement labels."""
+    a = o & 1
+    b = (o >> 1) & 1
+    c = (o >> 2) & 1
+    return ((1 - b) * c) | (((1 - c) * a) << 1) | (((1 - a) * b) << 2)
+
+
+def label(x):
+    return f"{x:03b}"[::-1]
+
+
+def block(rows):
+    vals = defaultdict(list)
+    for row, bits in rows:
+
+        def word(symbols, bits=bits):
+            return sum(bits[c] << j for j, c in enumerate(symbols))
+
+        arm = row["arm"]
+        o, x, f = (word(symbols) for symbols in ("ABC", "XYZ", "DEF"))
+        vals["response"].append((f == g(o)).mean())
+        vals[f"response_{arm}"].append((f == g(o)).mean())
+        if arm == 2:
+            vals["cal_O"].append((o == row["seed"]).mean())
+            vals["cal_F"].append((f == g(row["seed"])).mean())
+            continue
+        setting = row["choice"] if arm == 0 else x
+        y = o ^ setting
+        win = (y == g(setting)).mean()
+        vals[f"outside_{arm}"].append((~np.isin(y, [0, 1, 2, 4])).mean())
+        vals[f"same_{arm}"].append((y == f).mean())
+        if arm == 0:
+            key = "uniform" if setting in (0, 7) else "promised"
+            vals[key].append(win)
+            vals["static_" + label(setting)].append(win)
+            vals["static_setting"].append((x == setting).mean())
+        else:
+            vals["fresh"].append(win)
+            for a in "XYZ":
+                vals["coin_" + a].append(bits[a].mean())
+    require(len(rows) == 32 and len(vals["promised"]) == 12, "incomplete cyclic block")
+    return {key: mean(v) for key, v in vals.items()}
+
+
+def analyze(pubs):
+    stats = block_estimates(pubs, block)
+    q = stats["promised"]
+    return {
+        "controls_pass": bool(
+            stats["static_setting"]["mean"] > 0.9
+            and stats["response"]["mean"] > 0.65
+            and stats["cal_O"]["mean"] > 0.75
+            and max(abs(stats["coin_" + a]["mean"] - 0.5) for a in "XYZ") < 0.1
+        ),
+        "forward_flag": not q["lo"] <= 0.125 <= q["hi"]
+        or abs(q["mean"] - 0.125) > 0.05,
+        "stats": stats,
+    }
