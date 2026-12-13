@@ -348,3 +348,34 @@ def p08(pubs):
         and stats["write"]["mean"] > 0.9
         and stats["vacated"]["mean"] > 0.8,
     }
+
+
+def p09_block(rows):
+    scores = defaultdict(list)
+    for row, obs in rows:
+        k, b, s, arm = (row[key] for key in ("k", "b", "s", "arm"))
+        m, v = obs["M"], obs["V"]
+        if arm == 0:
+            scores[f"A_{k}"].append(match(m, b))
+            scores[f"Q_{k}"].append(2 * (v != b).mean())
+        else:
+            label = "J" if arm == 1 else "echo"
+            scores[f"{label}_{k}"].append(match(m ^ v, s))
+    stats = {label: np.mean(values) for label, values in scores.items()}
+    stats["A_positive"] = np.mean([stats[f"A_{k}"] for k in (1, 2, 4, 8)])
+    stats["Q_span"] = stats["Q_8"] - stats["Q_0"]
+    stats["echo_gain"] = stats["echo_8"] - stats["J_8"]
+    return stats
+
+
+def p09(pubs):
+    stats = block_estimates(pubs, p09_block)
+    primary = stats["A_positive"]
+    return {
+        "stats": stats,
+        "screen_flag": abs(primary["mean"]) > 0.05
+        or primary["lo"] > 0
+        or primary["hi"] < 0,
+        "controls_pass": stats["Q_span"]["mean"] > 0.65
+        and stats["echo_gain"]["mean"] > 0.55,
+    }
