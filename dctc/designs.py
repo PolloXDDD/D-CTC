@@ -687,8 +687,8 @@ for ident, processor, sites, shuffle in (
     DESIGNS[ident] = Design(
         processor,
         sites,
-        32,
-        12,
+        48,
+        8,
         shuffle,
         "ER",
         tuple(product(range(2), range(2), range(2), range(3), range(5))),

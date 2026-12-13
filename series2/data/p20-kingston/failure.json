@@ -1,0 +1,16 @@
+{
+  "job_id": "dcfcg6torb1c738v1sl0",
+  "status": "ERROR",
+  "backend": "ibm_kingston",
+  "plan": "1d0ac8dd05f66d5fcba2b666d0d50cf671cbd14f",
+  "error_code": 1520,
+  "issue": "Could not fit item chunks into a shot loop of max size 1000 while preserving quantum program item size ratios.",
+  "shots_returned": 0,
+  "QASM_matches": 1440,
+  "initial_pending_charge_seconds": 2,
+  "timestamps_utc": {
+    "created": "2026-12-13T16:30:19.460715Z",
+    "running": "2026-12-13T16:30:21.027588Z",
+    "finished": "2026-12-13T16:30:23.815406Z"
+  }
+}
