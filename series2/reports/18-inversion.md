@@ -45,3 +45,13 @@ A second diagnostic compares the early contrast x with the observed late contras
 Both intervals contain zero. They assume an appropriate block model and the specific observable. The limits are not universal percentages of time travel. The coding result itself demonstrates how hazardous it would be to assume noiseless recovery of a latent input. The [geometric-mixture counterexample](../../theory/boundaries.md) also explains why even a positive mixture coefficient could have an ordinary cause.
 
 [Primary analysis](../cycle.py) · [additional code](../diagnostics.py) · [diagnostic data](../data/cycle-diagnostics.json) · [kingston estimates](../data/p18-kingston/analysis.json) · [marrakesh estimates](../data/p18r-marrakesh/analysis.json). Recompute the post-acquisition checks with `python -m series2.diagnostics`.
+
+## A bound that does not assume a mixture
+
+The following is a post-acquisition consequence of the paired contrast. Let Pᵣ and Qᵣ be the distributions of the reconstructed early word and the measured late word under final intervention r. Average equally over storage code and delay. Let m be the majority event and define the discrepancy G=[Q₁(m)−Q₀(m)]−[P₁(m)−P₀(m)]. Since total variation is the supremum of the absolute difference in event probabilities,
+
+    |G|/2 ≤ (TV(P₁,Q₁)+TV(P₀,Q₀))/2.
+
+This gives a direct lower bound on the mean entrance–exit discrepancy in **recorded distributions**. Using the positive lower endpoints of the paired 99% intervals above yields 0.43776 for kingston and 0.43392 for marrakesh, rounded down. Coverage is per device under the block assumptions. No inversion of a noise channel or assumption of independent shots within a block is involved.
+
+Suppose an underlying label distribution at each end could differ in total variation from its record by at most εᵢₙ and εₒᵤₜ averaged over the two settings. The triangle inequality reduces these limits by εᵢₙ+εₒᵤₜ, floored at zero. If both errors were known to be at most 0.10 the corresponding lower limits would still exceed 0.23. We have no uniform certification of those two errors. This is a sensitivity calculation. A nonlinear decoder, record damage, or a hypothesis in which these words do not observe the carrier requires a separate model. The result does not convert a small early contrast into proof of universal chronology protection.
