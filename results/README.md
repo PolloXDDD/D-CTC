@@ -30,6 +30,6 @@ Qiskit prints the high bit on the left. For example, the [P01 register](p01-fez/
 | [P09](../protocols/09-exchange.md), [P11 and P11r](../protocols/11-repeat.md) | MV | Memory and either source or carrier, depending on arm |
 | [P10](../protocols/10-probe.md) | MV | Coherent meter and either drain or carrier |
 | [P13 and P13r](../series2/protocols/13-split.md) | UV | Two terminal readouts, with the ports specified by the arm |
-| [P17](../series2/protocols/17-cycle.md) | ABCXYZDEF | Local operation outputs, setting bits and environmental outputs, each packed low station first |
+| [P17](../series2/protocols/17-cycle.md) and [P18](../series2/protocols/18-inversion.md) | ABCXYZDEF | Local operation outputs, setting bits and environmental outputs, each packed low station first |
 
 [Reproduction steps](../REPRODUCING.md) include an alternative decoder built with only the Python standard library. A matching digest is evidence of record integrity against the index. It cannot certify the provider's physical gate sequence.

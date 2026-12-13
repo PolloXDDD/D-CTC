@@ -28,6 +28,8 @@ python -m series2.memory verify
 python -m dctc.analyze results/p01-fez
 python -m dctc.analyze series2/data/p13-kingston
 python -m dctc.analyze series2/data/p17-kingston
+python -m dctc.analyze series2/data/p18-kingston
+python -m series2.diagnostics
 python -m dctc.exchange_check
 ```
 

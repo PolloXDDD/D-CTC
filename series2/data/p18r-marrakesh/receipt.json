@@ -1,0 +1,9 @@
+{
+  "job_id": "dcf5ad8m0k8s738nbnmg",
+  "status": "DONE",
+  "backend": "ibm_marrakesh",
+  "shots": 49152,
+  "sha256_shots": "24b5e61b9c4acb5b0e0e7113a7a836904c3e49520b51e9bf46b02308a9794e51",
+  "created": "2026-12-13T02:20:05.843853-06:00",
+  "usage_seconds": 18
+}

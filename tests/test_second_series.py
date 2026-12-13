@@ -35,15 +35,15 @@ def test_ledger_and_counts():
     csv_string = combined()
     assert csv_string == (ROOT / "results/all-jobs.csv").read_text()
     current = list(csv.DictReader(io.StringIO(csv_string)))
-    assert len(current) == 17
-    assert sum(int(p["shots"]) for p in current) == 681728
-    assert sum(int(p["circuit_instances"]) for p in current) == 6224
-    assert sum(int(p["qpu_seconds"]) for p in current) == 229
+    assert len(current) == 19
+    assert sum(int(p["shots"]) for p in current) == 780032
+    assert sum(int(p["circuit_instances"]) for p in current) == 7760
+    assert sum(int(p["qpu_seconds"]) for p in current) == 265
     out = io.StringIO()
     write_counts(out, DATA)
     assert out.getvalue() == (DATA / "counts.csv").read_text()
     out.seek(0)
-    assert sum(int(c["count"]) for c in csv.DictReader(out)) == 164352
+    assert sum(int(c["count"]) for c in csv.DictReader(out)) == 262656
 
 
 @pytest.mark.parametrize("name", ["p13-kingston", "p13r-fez"])
@@ -163,3 +163,86 @@ def test_all_signatures_and_classical_results():
     assert d["selected_exact_p"] == pytest.approx(
         binomtest(2032, 4096).pvalue, abs=1e-13
     )
+
+
+def test_algebraic_cycle_table():
+    from series2.cycle import g, label
+
+    plan = (ROOT / "series2/protocols/17-cycle.md").read_text()
+    for x in range(8):
+        row = [label(x)] + [label(g(x ^ k)) for k in (0, 4, 2, 1)] + [label(g(x))]
+        assert "| " + " | ".join(row) + " |" in plan
+        assert [y for y in range(8) if g(x ^ y) == y] == [g(x)]
+        assert g(x).bit_count() <= 1 and (g(x) ^ 7).bit_count() >= 2
+        # A deterministic finite map with a nontrivial cycle would give
+        # another invariant distribution. Check the four supported columns.
+        if x not in (0, 7):
+            for k in (0, 1, 2, 4):
+                assert g(x ^ g(x ^ g(x ^ k))) == g(x)
+        else:
+            assert sorted(g(x ^ k) for k in (1, 2, 4)) == [1, 2, 4]
+
+
+@pytest.mark.parametrize("name", ["p17-kingston", "p18-kingston", "p18r-marrakesh"])
+def test_three_party_controls(name):
+    folder = DATA / name
+    ref = source(folder / "analysis.json")
+    close_values(json.loads(analyze(folder)), ref)
+    assert ref["controls_pass"] and not ref["forward_flag"]
+    qasm = source(folder / "circuits.json")
+    for key, listing in qasm.items():
+        assert listing.count("cz ") == 39
+        assert listing.count(" = measure ") == 9
+        assert listing.count("if (") == 3
+        if name.startswith("p18") and key.endswith(",1"):
+            prefix = qasm[key[:-1] + "0"].rsplit("barrier", 1)[0]
+            assert listing.rsplit("barrier", 1)[0] == prefix
+    # Reconstruct primary contrasts with the displayed register string
+    # using the published truth table instead of the bitwise formula.
+    target = ["000", "100", "001", "001", "010", "100", "010", "000"]
+    n = Counter()
+    tally = Counter()
+    late = Counter()
+    rows = source(folder / "manifest.json")["schedule"]
+    for row, line in zip(
+        rows, (folder / "shots.jsonl").read_text().splitlines(), strict=True
+    ):
+        for shot in json.loads(line)["bitstrings"]:
+            chars = shot[::-1]
+            x = chars[3:6]
+            if name.startswith("p17"):
+                if row["arm"] or row["choice"] in (0, 7):
+                    continue
+                x = format(row["choice"], "03b")[::-1]
+            station = int(chars[:3], 2) ^ int(x, 2)
+            if name.startswith("p17"):
+                n[0] += 1
+                tally[0] += station == int(target[int(x, 2)], 2)
+            else:
+                r = row["invert"]
+                n[r] += 1
+                tally[r] += station.bit_count() > 1
+                late[r] += chars[-3:].count("1") > 1
+    if name.startswith("p17"):
+        assert (tally[0], n[0]) == (2406, 18432)
+    else:
+        for key, v in [("early_contrast", tally), ("late_contrast", late)]:
+            assert v[1] / n[1] - v[0] / n[0] == pytest.approx(
+                ref["stats"][key]["mean"], abs=1e-12
+            )
+
+
+def test_extra_measurement_checks():
+    from series2.diagnostics import supplemental
+
+    scores = supplemental()
+    close_values(scores, source(DATA / "cycle-diagnostics.json"))
+    for arm in scores["p17-kingston"].values():
+        assert arm["outside"] == arm["identity"]
+    for name in ("p18-kingston", "p18r-marrakesh"):
+        diag = scores[name]
+        assert diag["fieller"]["lo"] < 0 < diag["fieller"]["hi"]
+        stat = source(DATA / name / "analysis.json")["stats"]["early_interaction"]
+        assert (
+            0 < stat["lo"] < diag["nominal_independent_decay_interaction"] < stat["hi"]
+        )
