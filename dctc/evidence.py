@@ -214,3 +214,50 @@ def p04_block(rows):
 
 def p04(pubs):
     return {"stats": block_estimates(pubs, p04_block)}
+
+
+def p05_block(rows):
+    scores = defaultdict(list)
+    cells = {}
+    for r, b in rows:
+        k, h, s, arm = r["k"], r["sign"], r["seed"], r["arm"]
+        y, e = b["Y"], b["E"]
+        if arm == 0:
+            cells[k, h, s] = y.mean()
+            scores[f"Y_{k}"].append(y.mean())
+            scores[f"E_{k}"].append(e.mean())
+        elif arm == 1:
+            scores["permutation"].append((y == (e ^ s)).mean())
+        elif arm == 2:
+            scores["ZZ"].append(match(y, e))
+        elif arm == 3:
+            scores["XX_aligned"].append(h * match(y, e))
+    stats = {k: np.mean(v) for k, v in scores.items()}
+    stats["Bell_lower_bound"] = (stats["ZZ"] + stats["XX_aligned"]) / 2
+    stats["H"] = stats["Y_2"] - (stats["Y_0"] + stats["Y_4"]) / 2
+    stats["E_span"] = stats["E_4"] - stats["E_0"]
+    for h in (-1, 1):
+        for s in range(2):
+            for k in (0, 4):
+                stats[f"filter_h{h}_s{s}_k{k}"] = cells[2, h, s] - cells[k, h, s]
+    return stats
+
+
+def p05(pubs):
+    stats = block_estimates(pubs, p05_block)
+    for k, v in stats.items():
+        if k.startswith("filter_"):
+            stats[k] = estimate(v["blocks"], level=0.99875)
+    primary = stats["H"]
+    return {
+        "stats": stats,
+        "filter_all_eight_positive": all(
+            v["lo"] > 0 for k, v in stats.items() if k.startswith("filter_")
+        ),
+        "screen_flag": abs(primary["mean"]) > 0.05
+        or primary["lo"] > 0
+        or primary["hi"] < 0,
+        "controls_pass": stats["Bell_lower_bound"]["mean"] > 0.5
+        and stats["permutation"]["mean"] > 0.9
+        and stats["E_span"]["mean"] > 0.9,
+    }

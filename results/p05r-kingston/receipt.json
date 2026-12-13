@@ -1,0 +1,9 @@
+{
+  "job_id": "dcf0s8dorb1c738ugjvg",
+  "status": "DONE",
+  "backend": "ibm_kingston",
+  "shots": 50688,
+  "sha256_shots": "26c747c0a1d6cb2ede3172302623af42cd4251296a66083f3a13f3eca1e06023",
+  "created": "2026-12-12T21:16:49.645149-06:00",
+  "usage_seconds": 17
+}
