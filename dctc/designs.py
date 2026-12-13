@@ -420,3 +420,56 @@ DESIGNS["p09"] = Design(
     ("k", "b", "s", "arm"),
     weak_exchange,
 )
+
+
+def driven_port(s, h, axis, k, order):
+    """Damped, driven wire and a tunable coherent probe."""
+    from math import pi
+
+    c, m, d = range(3)
+    q = QuantumCircuit(3, 2, name="driven_port")
+    if s:
+        q.x(c)
+    q.h(c)
+    q.s(c)
+    q.barrier()
+
+    def probe():
+        if axis == 0:
+            q.h(c)
+        q.ry(k * pi / 12, m)
+        q.cry(-k * pi / 6, c, m)
+        if axis == 0:
+            q.h(c)
+        q.barrier()
+
+    if order in (0, 2):
+        probe()
+    q.cry(2 * pi / 3, c, d)
+    q.cx(d, c)
+    q.barrier()
+    q.ry(h * pi / 2, c)
+    q.barrier()
+    if order == 1:
+        probe()
+    q.h(m)
+    if order == 2:
+        q.h(c)
+        q.measure([m, c], [0, 1])
+    else:
+        q.measure([m, d], [0, 1])
+    return q
+
+
+DESIGNS["p10"] = Design(
+    "ibm_marrakesh",
+    (148, 147, 149),
+    80,
+    12,
+    2026121310,
+    "MV",
+    tuple(product(range(2), (-1, 1), range(2), (1, 3, 6), range(2)))
+    + tuple(product(range(2), (-1, 1), (0,), (1, 3, 6), (2,))),
+    ("s", "h", "axis", "k", "order"),
+    driven_port,
+)

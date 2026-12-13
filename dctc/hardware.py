@@ -100,6 +100,29 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p10":
+            check(
+                q.count_ops().get("cz") == 5 and q.count_ops().get("measure") == 2,
+                "probe gate mismatch",
+            )
+            ports = [
+                q.find_bit(g.qubits[0]).index
+                for g in q.data
+                if g.operation.name == "measure"
+            ]
+            check(
+                ports == [d.layout[1], d.layout[0 if row[4] == 2 else 2]],
+                "probe verification port",
+            )
+            if row[4] in (0, 2):
+                segments = qasm3.dumps(q).split("barrier")
+                check(
+                    len(segments) == 5
+                    and prefixes.setdefault((row[0], row[2], row[3]), segments[:3])
+                    == segments[:3],
+                    "late drive in probe prefix",
+                )
+                check("sx " in segments[3], "late drive removed")
         if name == "p09":
             check(
                 q.count_ops().get("cz") == (9 if row[3] == 2 else 5),
