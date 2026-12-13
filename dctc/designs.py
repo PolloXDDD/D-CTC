@@ -269,3 +269,67 @@ def get_design(name):
         addressed,
         30,
     )
+
+
+def teleport_port(s, b, basis, loss, arm):
+    """C, M, I and an initially empty drain. U and V are Bell readout bits."""
+    from math import pi
+
+    c, m, i, d = range(4)
+    q = QuantumCircuit(4, 5, name="teleport_port")
+    if s:
+        q.x(c)
+    q.barrier()
+    q.measure(c, 0)
+    q.barrier()
+    q.h(m)
+    q.cx(m, c)
+    q.barrier()
+    if b:
+        q.x(i)
+    if basis in (1, 2):
+        q.h(i)
+    if basis == 2:
+        q.s(i)
+    q.barrier()
+    q.cx(i, m)
+    q.h(i)
+    q.barrier()
+    q.measure([i, m], [1, 2])
+    q.barrier()
+    if arm != 2:
+        with q.if_test((q.clbits[2], 1)):
+            q.x(c)
+        with q.if_test((q.clbits[1], 1)):
+            q.z(c)
+    q.barrier()
+    if arm == 0:
+        q.cry(pi / 2 if loss == 1 else 2 * pi / 3, c, d)
+        q.cx(d, c)
+    else:
+        if basis == 2:
+            q.sdg(c)
+        if basis in (1, 2):
+            q.h(c)
+    q.barrier()
+    q.measure([c, d], [3, 4])
+    return q
+
+
+TELEPORT_ROWS = tuple(
+    (s, b, basis, loss, 0)
+    for s, b, basis, loss in product(range(2), range(2), range(2), (1, 2))
+) + tuple(
+    (0, b, basis, 0, arm) for b, basis, arm in product(range(2), range(3), (1, 2))
+)
+DESIGNS["p07"] = Design(
+    "ibm_kingston",
+    (50, 49, 38, 51),
+    128,
+    12,
+    2026121307,
+    "AUVFD",
+    TELEPORT_ROWS,
+    ("s", "b", "basis", "loss", "arm"),
+    teleport_port,
+)

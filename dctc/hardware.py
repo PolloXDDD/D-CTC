@@ -100,6 +100,12 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p07":
+            check(
+                q.count_ops().get("if_else", 0) == (0 if row[4] == 2 else 2)
+                and q.count_ops().get("cz") == (5 if row[4] == 0 else 2),
+                "teleport controls",
+            )
         if name in {"p06a", "p06b"}:
             check(
                 q.count_ops().get("delay") == 8
@@ -170,7 +176,7 @@ def compile_set(name, d, backend):
                 q.count_ops().get("delay", 0) == (3 if row[3] == 3 else 0),
                 "delay mismatch",
             )
-        if name in {"p01", "p02", "p04"}:
+        if name in {"p01", "p02", "p04", "p07"}:
             prefix = []
             for gate in q.data:
                 prefix.append(
