@@ -779,7 +779,7 @@ DESIGNS["p23"] = Design(
 )
 
 
-def four_labels(basis, sign, seed, arm):
+def four_labels(basis, sign, seed, arm, *, turn=None):
     """One encounter with a four-state counter. No computed candidate state enters."""
     from math import pi
 
@@ -803,6 +803,10 @@ def four_labels(basis, sign, seed, arm):
         q.cx(p, a)
         q.swap(m, r)
         q.cry(-pi / 2, p, m)
+        if turn is not None:
+            q.barrier()
+            q.rx(turn, m)
+            q.barrier()
         # Negative-control relative-phase Toffoli. r holds the old low bit,
         # m holds the test outcome. Flip p only when the counter wraps.
         q.x(m)
@@ -837,4 +841,26 @@ DESIGNS["p26"] = Design(
     ("basis", "sign", "seed", "arm"),
     four_labels,
     max_seconds=10,
+)
+
+
+def rotated_labels(basis, sign, seed, setting):
+    """P27 preserves the exact P26 circuit for the four baseline repeats."""
+    from math import pi
+
+    turn = (None, None, None, None, pi / 3, pi / 2, 2 * pi / 3, pi)[setting]
+    return four_labels(basis, sign, seed, 0, turn=turn)
+
+
+DESIGNS["p27"] = Design(
+    "ibm_kingston",
+    (57, 67, 68, 69),
+    16,
+    12,
+    2026121327,
+    "PMUV",
+    tuple(product(range(2), range(2), range(2), range(8))),
+    ("basis", "sign", "seed", "setting"),
+    rotated_labels,
+    max_seconds=8,
 )

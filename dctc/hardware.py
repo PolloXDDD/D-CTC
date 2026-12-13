@@ -100,6 +100,44 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p27":
+            basis, sign, seed, setting = row
+            rendered = qasm3.dumps(q)
+            parts = rendered.split("barrier")
+            ports = {
+                q.find_bit(g.clbits[0]).index: q.find_bit(g.qubits[0]).index
+                for g in q.data
+                if g.operation.name == "measure"
+            }
+            check(
+                ports == {i: d.layout[k] for i, k in enumerate((0, 3, 1, 2))}
+                and q.count_ops().get("cz") == 12,
+                "rotation test ports or depth",
+            )
+            check(
+                prefixes.setdefault(("source", basis, sign, seed), parts[0]) == parts[0]
+                and prefixes.setdefault("readout", parts[-1]) == parts[-1],
+                "rotation source or readout changed",
+            )
+            if setting < 4:
+                original = json.loads(
+                    (
+                        ROOT / "series2" / "data" / "p26-kingston" / "circuits.json"
+                    ).read_text()
+                )
+                check(
+                    rendered == original[f"{basis},{sign},{seed},0"],
+                    "P26 baseline differs",
+                )
+            else:
+                check(
+                    len(parts) == 5
+                    and prefixes.setdefault("before", parts[1]) == parts[1]
+                    and prefixes.setdefault("after", parts[3]) == parts[3]
+                    and prefixes.setdefault(("rotation", setting), parts[2])
+                    == parts[2],
+                    "rotation test changes outside the pulse",
+                )
         if name == "p26":
             basis, sign, seed, arm = row
             ports = {
@@ -415,6 +453,11 @@ def compile_set(name, d, backend):
 def submit(name, d, folder, svc):
     check(not folder.exists(), "use a new run name or fetch a saved job")
     backend = device(svc, d)
+    if name == "p27":
+        check(
+            svc.usage().get("usage_remaining_seconds", 0) >= 10,
+            "preserve margin for P27",
+        )
     if name == "p26":
         check(
             svc.usage().get("usage_remaining_seconds", 0) >= 14,
@@ -542,6 +585,7 @@ def main():
                     "p21",
                     "p23",
                     "p26",
+                    "p27",
                 }
                 else ROOT / "results"
             )
