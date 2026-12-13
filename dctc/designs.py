@@ -642,3 +642,57 @@ for protocol_name, backend_name, qubits, shuffle in (
         ("seed", "coding", "delay", "invert"),
         cycle_diagnosis,
     )
+
+
+def ensemble_probe(kind, tag, seed, axis, arm):
+    """E,R enter as a product word or a coherent superposition. C is never read."""
+    from math import acos, pi, sqrt
+
+    q = QuantumCircuit(3, 2, name="ensemble_probe")
+    if tag:
+        q.x(0)
+    if kind:
+        q.h(0)
+    q.cx(0, 1)
+    if axis < 2:
+        q.h(1)
+        if axis == 1:
+            q.s(1)
+    q.ry(acos((-1) ** seed / sqrt(3)), 2)
+    q.rz(pi / 4 + seed * pi, 2)
+    q.barrier()
+    if arm == 1:
+        q.rxx(pi / 4, 1, 2)
+        q.ryy(pi / 4, 1, 2)
+        q.rzz(pi / 4, 1, 2)
+    elif arm in (2, 3):
+        q.swap(1, 2)
+        if arm == 3:
+            q.swap(1, 2)
+    q.barrier()
+    if axis < 2:
+        if axis == 1:
+            q.sdg(1)
+        q.h(1)
+    if arm == 4:
+        q.h([0, 1])
+    q.measure([0, 1], [0, 1])
+    return q
+
+
+for ident, processor, sites, shuffle in (
+    ("p20", "ibm_kingston", (147, 148, 149), 2026121320),
+    ("p20r", "ibm_fez", (143, 144, 145), 2026121360),
+):
+    DESIGNS[ident] = Design(
+        processor,
+        sites,
+        32,
+        12,
+        shuffle,
+        "ER",
+        tuple(product(range(2), range(2), range(2), range(3), range(5))),
+        ("kind", "tag", "seed", "axis", "arm"),
+        ensemble_probe,
+        max_seconds=32,
+    )

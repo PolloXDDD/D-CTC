@@ -100,6 +100,31 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name in {"p20", "p20r"}:
+            kind, tag, seed, axis, arm = row
+            ops = q.count_ops()
+            check(
+                ops.get("cz") == (1, 7, 4, 7, 1)[arm] and ops.get("measure") == 2,
+                "wrong ensemble resources",
+            )
+            ports = [
+                (q.find_bit(g.qubits[0]).index, q.find_bit(g.clbits[0]).index)
+                for g in q.data
+                if g.operation.name == "measure"
+            ]
+            check(
+                ports == [(d.layout[0], 0), (d.layout[1], 1)], "ensemble readout moved"
+            )
+            parts = qasm3.dumps(q).split("barrier")
+            check(
+                len(parts) == 3
+                and prefixes.setdefault(("source", kind, tag, seed, axis), parts[0])
+                == parts[0]
+                and prefixes.setdefault(("interaction", arm), parts[1]) == parts[1]
+                and prefixes.setdefault(("readout", axis, arm == 4), parts[2])
+                == parts[2],
+                "source or interaction changed",
+            )
         if name in {"p17", "p18", "p18r"}:
             operators = q.count_ops()
             check(
@@ -427,7 +452,7 @@ def main():
             check(re.fullmatch("[a-z][a-z0-9-]{2,38}", args.run), "invalid run label")
             store = (
                 ROOT / "series2" / "data"
-                if args.protocol in {"p13", "p13r", "p17", "p18", "p18r"}
+                if args.protocol in {"p13", "p13r", "p17", "p18", "p18r", "p20", "p20r"}
                 else ROOT / "results"
             )
             folder = store / args.run
