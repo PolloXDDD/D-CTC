@@ -100,6 +100,37 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p21":
+            stored, target, copy, seed, route, delay = row
+            ops = q.count_ops()
+            check(
+                ops.get("cz", 0) == copy + 3 * int(bool(route))
+                and ops.get("measure") == 2,
+                "reference gates",
+            )
+            gates = [g.operation for g in q.data if g.operation.name == "delay"]
+            check(
+                len(gates) == 3 * delay and all(g.duration == 8192 for g in gates),
+                "reference wait",
+            )
+            parts = qasm3.dumps(q).split("barrier")
+            check(
+                len(parts) == 4
+                and prefixes.setdefault(
+                    ("prefix", stored, copy, seed, route, delay), parts[:3]
+                )
+                == parts[:3]
+                and prefixes.setdefault(("source", stored, copy, seed), parts[0])
+                == parts[0]
+                and parts[3].count("x $") == int(stored != target),
+                "reference prefix or inversion changed",
+            )
+            ports = [
+                (q.find_bit(g.qubits[0]).index, q.find_bit(g.clbits[0]).index)
+                for g in q.data
+                if g.operation.name == "measure"
+            ]
+            check(ports == [(d.layout[0], 0), (d.layout[1], 1)], "reference ports")
         if name in {"p20", "p20r"}:
             kind, tag, seed, axis, arm = row
             ops = q.count_ops()
@@ -452,7 +483,8 @@ def main():
             check(re.fullmatch("[a-z][a-z0-9-]{2,38}", args.run), "invalid run label")
             store = (
                 ROOT / "series2" / "data"
-                if args.protocol in {"p13", "p13r", "p17", "p18", "p18r", "p20", "p20r"}
+                if args.protocol
+                in {"p13", "p13r", "p17", "p18", "p18r", "p20", "p20r", "p21"}
                 else ROOT / "results"
             )
             folder = store / args.run

@@ -696,3 +696,45 @@ for ident, processor, sites, shuffle in (
         ensemble_probe,
         max_seconds=32,
     )
+
+
+def reference_cross(stored, target, copy, seed, route, delay):
+    """Vary the physical bit during storage independently of its readout target."""
+    from math import acos, pi, sqrt
+
+    q = QuantumCircuit(3, 2, name="reference_cross")
+    if stored:
+        q.x(0)
+    if copy:
+        q.cx(0, 1)
+    elif stored:
+        q.x(1)
+    q.ry(acos((-1) ** seed / sqrt(3)), 2)
+    q.rz(pi / 4 + seed * pi, 2)
+    q.barrier()
+    if delay:
+        q.delay(8192, [0, 1, 2], unit="dt")
+    q.barrier()
+    if route == 1:
+        q.swap(1, 2)
+    elif route == 2:
+        q.swap(0, 1)
+    q.barrier()
+    if stored != target:
+        q.x(0)
+    q.measure([0, 1], [0, 1])
+    return q
+
+
+DESIGNS["p21"] = Design(
+    "ibm_kingston",
+    (147, 148, 149),
+    48,
+    8,
+    2026121321,
+    "ER",
+    tuple(product(range(2), range(2), range(2), range(2), range(3), range(2))),
+    ("stored", "target", "copy", "seed", "route", "delay"),
+    reference_cross,
+    max_seconds=24,
+)
