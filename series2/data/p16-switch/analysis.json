@@ -1,0 +1,67 @@
+{
+  "settings": 312,
+  "pairs": 52,
+  "runs": {
+    "H0": {
+      "relative_efficiency": 2.410305753229967,
+      "intercept": 0.01773383270906695,
+      "mean_success": 0.9959267087620237,
+      "minimum": 0.9894508909272798,
+      "maximum": 0.9996492852574024
+    },
+    "H1": {
+      "relative_efficiency": 2.3134244845790577,
+      "intercept": 0.07397174094410994,
+      "mean_success": 0.9965111216548849,
+      "minimum": 0.9898109562382663,
+      "maximum": 0.9996501533422925
+    },
+    "H2": {
+      "relative_efficiency": 2.305527491014365,
+      "intercept": 0.07375413183878587,
+      "mean_success": 0.9964893683455531,
+      "minimum": 0.9896990198056137,
+      "maximum": 0.9996431173927038
+    },
+    "P0": {
+      "relative_efficiency": 2.2886644947380392,
+      "intercept": 0.08195968981545561,
+      "mean_success": 0.9964056905655728,
+      "minimum": 0.9908761532972495,
+      "maximum": 0.9999305123922588
+    },
+    "P1": {
+      "relative_efficiency": 2.2911160516455285,
+      "intercept": 0.08254556957769839,
+      "mean_success": 0.9964891668483987,
+      "minimum": 0.9904719634672166,
+      "maximum": 0.9999449484547073
+    },
+    "P2": {
+      "relative_efficiency": 2.2833581566603374,
+      "intercept": 0.08224113584805066,
+      "mean_success": 0.996522390676964,
+      "minimum": 0.9908681911232415,
+      "maximum": 0.9999683674659824
+    }
+  },
+  "unscaled_mean": 0.9937137916548018,
+  "unscaled_minimum": 0.9749461594520838,
+  "example_scale_mean": 0.9963845654446488,
+  "example_scale_min": 0.9889955072560946,
+  "per_run_mean": 0.9963907411422329,
+  "minimum_run_and_pair": [
+    0.9894508909272798,
+    "H0",
+    9,
+    0
+  ],
+  "maximum_run_and_pair": [
+    0.9999683674659824,
+    "P2",
+    2,
+    1
+  ],
+  "minimum_six_run_pair_mean": 0.9903581292858362,
+  "extra_dark_subtraction_outside_unit_interval": 23
+}
