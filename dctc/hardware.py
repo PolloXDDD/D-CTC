@@ -100,6 +100,26 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name in {"p13", "p13r"}:
+            seed, h, _, arm = row
+            check(
+                q.count_ops().get("cz") == (6 if arm < 2 else 3), "emission entanglers"
+            )
+            ports = [
+                q.find_bit(g.qubits[0]).index
+                for g in q.data
+                if g.operation.name == "measure"
+            ]
+            chosen = ((1, 2), (0, 2), (0, 1), (0, 2))[arm]
+            check(ports == [d.layout[j] for j in chosen], "emission ports")
+            pieces = qasm3.dumps(q).split("barrier")
+            prefix = pieces[:-1]
+            key = (seed, h, 0 if arm < 2 else arm)
+            check(
+                len(prefix) == (4 if arm < 2 else 2)
+                and prefixes.setdefault(key, prefix) == prefix,
+                "probe changed interaction",
+            )
         if name == "p10":
             check(
                 q.count_ops().get("cz") == 5 and q.count_ops().get("measure") == 2,
@@ -358,7 +378,12 @@ def main():
     ):
         try:
             check(re.fullmatch("[a-z][a-z0-9-]{2,38}", args.run), "invalid run label")
-            folder = ROOT / "results" / args.run
+            store = (
+                ROOT / "series2" / "data"
+                if args.protocol in {"p13", "p13r"}
+                else ROOT / "results"
+            )
+            folder = store / args.run
             d = get_design(args.protocol)
             svc = connect()
             if args.action == "submit":

@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from series2 import split
+
 from . import evidence
 
 ANALYSES = {
@@ -19,6 +21,8 @@ ANALYSES = {
     "p10": evidence.p10,
     "p11": evidence.p11,
     "p11r": evidence.p11,
+    "p13": split.analyze,
+    "p13r": split.analyze,
 }
 
 

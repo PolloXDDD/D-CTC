@@ -492,3 +492,59 @@ for protocol_name, backend_name, qubits, shuffle in (
         ("k", "b", "s", "arm"),
         weak_exchange,
     )
+
+
+def dual_emission(s, h, a, arm):
+    """Two symmetric excitations. Only emitted wires are read in arm 0."""
+    from math import pi
+
+    c, e, f = range(3)
+    q = QuantumCircuit(3, 2, name="dual_emission")
+    if s % 2:
+        q.x(c)
+    if s >= 2:
+        q.h(c)
+    if s >= 4:
+        q.s(c)
+    q.barrier()
+
+    def split(p):
+        q.cry(pi / 2, c, p)
+        q.cx(p, c)
+        q.barrier()
+
+    if arm != 3:
+        split(e)
+    if arm < 2:
+        q.ry(h * pi / 2, c)
+        q.rz(pi / 2, c)
+        q.barrier()
+    if arm != 2:
+        split(f)
+    ports = ([e, f], [c, f], [c, e], [c, f])[arm]
+    if a == 1:
+        q.sdg(ports)
+    if a != 2:
+        q.h(ports)
+    q.measure(ports, [0, 1])
+    return q
+
+
+DUAL_ROWS = tuple(product(range(2), (-1, 1), range(3), (0, 1))) + tuple(
+    product(range(6), (0,), range(3), (2, 3))
+)
+for protocol_name, backend_name, qubits, shuffle in (
+    ("p13", "ibm_kingston", (105, 106, 117), 2026121313),
+    ("p13r", "ibm_fez", (23, 24, 22), 2026121353),
+):
+    DESIGNS[protocol_name] = Design(
+        backend_name,
+        qubits,
+        80,
+        12,
+        shuffle,
+        "UV",
+        DUAL_ROWS,
+        ("s", "h", "a", "arm"),
+        dual_emission,
+    )

@@ -1,5 +1,6 @@
 """Read-only comparison of IBM's stored inputs and results against public files."""
 
+import argparse
 import contextlib
 import hashlib
 import json
@@ -80,6 +81,14 @@ def audit_job(svc, folder):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--second-series",
+        action="store_true",
+        help="Audit the second series of hardware runs",
+    )
+    opts = parser.parse_args()
+    data = ROOT / "series2" / "data" if opts.second_series else ROOT / "results"
     logging.disable(logging.CRITICAL)
     warnings.filterwarnings("ignore")
     with (
@@ -89,7 +98,7 @@ def main():
     ):
         try:
             svc = connect()
-            for receipt in sorted((ROOT / "results").glob("*/receipt.json")):
+            for receipt in sorted(data.glob("*/receipt.json")):
                 folder = receipt.parent
                 report, timing = audit_job(svc, folder)
                 time_path = folder / "timing.json"
