@@ -1,0 +1,249 @@
+"""Submit one explicitly requested real-device run, or retrieve it by saved ID.
+
+DCTC_KEY_FILE must name an IBM JSON credential outside this repository.
+Never call save_account, print provider exceptions, or dump the SDK's model.
+"""
+
+import argparse
+import contextlib
+import hashlib
+import json
+import logging
+import os
+from pathlib import Path
+import re
+import sys
+import warnings
+from importlib.metadata import version
+
+from qiskit import transpile, qasm3
+from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2, IBMBackend
+
+from .designs import DESIGNS
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CheckFailed(Exception):
+    pass
+
+
+def check(condition, label):
+    if not condition:
+        raise CheckFailed(label)
+
+
+def echo(*items):
+    print(*items, file=sys.__stdout__, flush=True)
+
+
+def write_json(path, value):
+    with path.open("x", encoding="utf-8") as f:
+        f.write(json.dumps(value, indent=2, allow_nan=False) + "\n")
+
+
+def connect():
+    key_file = Path(os.environ["DCTC_KEY_FILE"]).expanduser().resolve()
+    check(not key_file.is_relative_to(ROOT), "keep the key outside this repository")
+    key = json.loads(key_file.read_text(encoding="utf-8"))["apikey"]
+    check(isinstance(key, str) and key.strip(), "invalid key field")
+    svc = QiskitRuntimeService(
+        channel="ibm_quantum_platform", token=key, instance="auto"
+    )
+    return svc
+
+
+def device(svc, design):
+    instances = svc.instances()
+    allowed = [i for i in instances if i.get("plan") in ("open", "open plan")]
+    check(len(allowed) == 1, "require one identifiable Open Plan")
+    backend = svc.backend(design.backend, instance=allowed[0]["crn"])
+    check(
+        isinstance(backend, IBMBackend)
+        and not backend.configuration().simulator
+        and backend.name == design.backend,
+        "require named IBM QPU",
+    )
+    check(svc.active_instance() == allowed[0]["crn"], "check instance selection")
+    status = backend.status()
+    usage = svc.usage()
+    remaining = usage.get("usage_remaining_seconds")
+    echo(
+        backend.name,
+        "operational:",
+        status.operational,
+        "pending:",
+        status.pending_jobs,
+        "remaining seconds:",
+        remaining,
+    )
+    check(status.operational and status.status_msg == "active", "backend unavailable")
+    check(
+        isinstance(remaining, (int, float))
+        and remaining >= design.max_seconds
+        and not usage.get("usage_limit_reached"),
+        "quota too low or unknown",
+    )
+    return backend
+
+
+def compile_set(name, d, backend):
+    compiled, programs, prefixes = {}, {}, {}
+    for row in d.conditions:
+        q = transpile(
+            d.build(*row),
+            backend=backend,
+            optimization_level=0,
+            initial_layout=list(d.layout),
+            routing_method="none",
+            seed_transpiler=737,
+            num_processes=1,
+        )
+        check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p01":
+            check(q.count_ops().get("cz") == 3, "SWAP was changed")
+            prefix = []
+            for gate in q.data:
+                prefix.append(
+                    (
+                        gate.operation.name,
+                        [q.find_bit(w).index for w in gate.qubits],
+                        [q.find_bit(w).index for w in gate.clbits],
+                    )
+                )
+                if gate.operation.name == "measure":
+                    break
+            check(prefixes.setdefault(row[0], prefix) == prefix, "inconsistent prefix")
+            check(prefix[-1] == ("measure", [d.layout[0]], [0]), "early read moved")
+        compiled[row] = q
+        programs[",".join(map(str, row))] = qasm3.dumps(q)
+    return compiled, programs
+
+
+def submit(name, d, folder, svc):
+    check(not folder.exists(), "use a new run name or fetch a saved job")
+    backend = device(svc, d)
+    circuits, programs = compile_set(name, d, backend)
+    rows = list(d.schedule())
+    pubs = [circuits[tuple(row[k] for k in d.labels)] for row in rows]
+    tag = "dctc-" + folder.name
+    options = {
+        "max_execution_time": d.max_seconds,
+        "environment": {"job_tags": [tag]},
+        "execution": {"init_qubits": True, "meas_type": "classified"},
+        "twirling": {"enable_gates": False, "enable_measure": False},
+        "dynamical_decoupling": {"enable": False},
+    }
+    manifest = {
+        "protocol": name,
+        "provider": "IBM Quantum",
+        "backend": backend.name,
+        "layout": d.layout,
+        "shots_per_pub": d.shots,
+        "bits_low_to_high": d.bits,
+        "circuit_key": d.labels,
+        "shuffle_seed": d.seed,
+        "schedule": rows,
+        "options": options,
+        "versions": {p: version(p) for p in ("qiskit", "qiskit-ibm-runtime")},
+    }
+    sampler = SamplerV2(mode=backend, options=options)
+    folder.mkdir(parents=True)
+    write_json(folder / "circuits.json", programs)
+    write_json(folder / "manifest.json", manifest)
+    echo("Submitting", len(pubs), "PUBs with", d.shots, "shots each")
+    job = sampler.run(pubs, shots=d.shots)
+    job_id = job.job_id()
+    check(re.fullmatch("[a-z0-9]{16,30}", job_id), "unexpected job id format")
+    write_json(folder / "job.json", {"job_id": job_id})
+    echo("job", job_id, "on", backend.name)
+
+
+def fetch(name, d, folder, svc):
+    manifest = json.loads((folder / "manifest.json").read_text())
+    job_id = json.loads((folder / "job.json").read_text())["job_id"]
+    check(
+        manifest["protocol"] == name and manifest["schedule"] == list(d.schedule()),
+        "saved schedule disagrees with design",
+    )
+    job = svc.job(job_id)
+    echo("job", job_id, job.status())
+    check(
+        job.backend().name == manifest["backend"]
+        and manifest["options"]["environment"]["job_tags"][0] in job.tags,
+        "job mismatch",
+    )
+    r = job.result(timeout=900, poll_interval=8)
+    check(len(r) == len(manifest["schedule"]), "missing PUB")
+    records = []
+    for i, pub in enumerate(r):
+        data = pub.data.c
+        check(
+            data.num_bits == len(d.bits) and data.num_shots == d.shots, "result shape"
+        )
+        records.append({"pub": i, "bitstrings": data.get_bitstrings()})
+    raw = "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in records)
+    raw_path = folder / "shots.jsonl"
+    if raw_path.exists():
+        check(raw_path.read_text() == raw, "raw data changed")
+    else:
+        with raw_path.open("x") as f:
+            f.write(raw)
+    summary = {
+        "job_id": job_id,
+        "status": str(job.status()),
+        "backend": job.backend().name,
+        "shots": len(r) * d.shots,
+        "sha256_shots": hashlib.sha256(raw.encode()).hexdigest(),
+        "created": job.creation_date.isoformat(),
+        "usage_seconds": job.usage(),
+    }
+    if not (folder / "receipt.json").exists():
+        write_json(folder / "receipt.json", summary)
+    echo(summary)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("action", choices=["submit", "fetch", "check"])
+    p.add_argument("protocol", choices=list(DESIGNS))
+    p.add_argument("--run", required=True, help="unique public run label")
+    args = p.parse_args()
+    logging.disable(logging.CRITICAL)
+    warnings.filterwarnings("ignore")
+    with (
+        open(os.devnull, "w") as sink,
+        contextlib.redirect_stdout(sink),
+        contextlib.redirect_stderr(sink),
+    ):
+        try:
+            check(re.fullmatch("[a-z][a-z0-9-]{2,38}", args.run), "invalid run label")
+            folder = ROOT / "results" / args.run
+            d = DESIGNS[args.protocol]
+            svc = connect()
+            if args.action == "submit":
+                submit(args.protocol, d, folder, svc)
+            elif args.action == "check":
+                compile_set(args.protocol, d, device(svc, d))
+                echo("compiled; nothing submitted")
+            else:
+                fetch(args.protocol, d, folder, svc)
+        except CheckFailed as exc:
+            echo("Stopped:", str(exc))
+            return 2
+        except Exception as exc:
+            tb = exc.__traceback__
+            frames = []
+            while tb:
+                f = tb.tb_frame
+                frames.append(
+                    (Path(f.f_code.co_filename).name, f.f_code.co_name, tb.tb_lineno)
+                )
+                tb = tb.tb_next
+            echo("Operation failed, details withheld:", type(exc).__name__, frames[-6:])
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

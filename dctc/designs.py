@@ -46,7 +46,14 @@ def late_swap(s, b, r):
 
 DESIGNS = {
     "p01": Design(
-        "ibm_fez", (23, 22, 24), 256, 16, 2026121301, "AFLR",
-        tuple(product(range(2), repeat=3)), ("s", "b", "r"), late_swap,
+        "ibm_fez",
+        (23, 22, 24),
+        256,
+        16,
+        2026121301,
+        "AFLR",
+        tuple(product(range(2), repeat=3)),
+        ("s", "b", "r"),
+        late_swap,
     )
 }
