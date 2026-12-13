@@ -1,0 +1,93 @@
+# Reproducing the research
+
+The public archive can be checked without an IBM account. All paths below assume a shell in the repository root. A regular clone retains the historical protocol objects.
+
+```bash
+git clone https://github.com/PolloXDDD/D-CTC.git
+cd D-CTC
+python3.12 -S -m dctc.recount --git
+python3.12 -S -m series2.jobs
+python3.12 -S -m series2.spins
+python3.12 -S -m series2.rotation
+python3.12 -S -m series2.optics
+```
+
+The first command after cloning verifies the first 14 jobs against their bit files and independently recomputes every primary block estimate using exact fractions. It also checks that the original protocols and P06 early bit file match the corresponding Git objects. Omit `--git` in an archive without history. This decoder checks the beacon digest only. The full suite also verifies the BLS signatures.
+
+## Complete offline analysis after dependency installation
+
+Tested with CPython 3.12.14. The optional second-series package h5py is needed only to reread the original Zenodo HDF5 source, not to use the derived CSV. No simulator or IBM account is needed for replay.
+
+```bash
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt -r series2/requirements.txt
+python -m pytest -q
+python -m dctc.temporal
+python -m series2.memory verify
+python -m dctc.analyze results/p01-fez
+python -m dctc.analyze series2/data/p13-kingston
+python -m dctc.analyze series2/data/p17-kingston
+python -m dctc.exchange_check
+```
+
+The tests read the hardware observations, recompute block contrasts, verify the P06 and P12 signed challenges, check bit order with a second decoder, and reproduce source-data reductions. Numerical comparisons allow roundoff in floating-point summaries. Input bit hashes remain exact. Each one-job analysis writes JSON to standard output. P06 and P12 use their own commands because each pairs a committed record with later data.
+
+Recompute the cross-run tables without modifying any archived files.
+
+```bash
+python -m dctc.chronology | cmp - results/jobs.csv
+python -m dctc.counts | cmp - results/counts.csv
+python -m dctc.counts --second-series | cmp - series2/data/counts.csv
+python -m series2.jobs | cmp - results/all-jobs.csv
+python -m dctc.sensitivity
+```
+
+The chronology uses public activity fields retained at publication. Historical activity can expire from the GitHub API. The test checks ordering relative to IBM's timestamps and is not an independent timestamp authority. The sensitivity table is retrospective. [Results guide](results/README.md) · [second series](series2/data/README.md).
+
+## Download checks for previously published science data
+
+The default paths use only archived files. These extra commands access 4TU, Figshare, IERS, USNO and Zenodo. The original archives are never run as programs.
+
+```bash
+python -m series2.spins --download
+python -m series2.rotation --refresh
+python -m series2.optics --download
+```
+
+The Delft and optical archives have pinned SHA-256 values. IERS may revise historical values. A mismatch warrants comparing the data versions before drawing a scientific conclusion. Credits, licenses and the exact reductions are given in the [Delft](series2/reports/14-spins.md), [rotation](series2/reports/15-rotation.md) and [optical SWITCH](series2/reports/16-switch.md) reports.
+
+## Authorized IBM operations
+
+Only account holders with access to the original jobs can query their private IBM records. Set `DCTC_KEY_FILE` to the absolute path of a private IBM JSON key export **outside** the repository. Restrict the file to its owner. The loader uses the key field in process memory. Do not paste a key in a shell command, track the file, turn on SDK request logging or call account persistence functions. The audit reads existing jobs and checks program listings, every classified bit, timestamps and charged QPU time.
+
+```bash
+python -m dctc.audit
+python -m dctc.audit --second-series
+```
+
+The following example is for an **authorized new physical replication**. The `check` command contacts IBM and compiles on the named physical target without submission. Only `submit` creates a job and consumes the account's hardware allowance. Use a separate working clone for new acquisitions. Choose a unique run label and record all changed layouts, seeds, versions, control thresholds and quota estimates before submission. This client checks for a single identifiable Open Plan, active real backend, and remaining time at least the configured limit. Other plans or different topologies require explicit changes to the acquisition code. No fallback to a simulator is implemented.
+
+```bash
+python -m dctc.hardware check p13 --run p13-new-study
+python -m dctc.hardware submit p13 --run p13-new-study
+python -m dctc.hardware fetch p13 --run p13-new-study
+python -m dctc.analyze series2/data/p13-new-study
+```
+
+Fetch reuses the stored ID and can be repeated. If a submission is interrupted before an ID is saved, first reconcile the existing tagged jobs with the provider. A second submission could consume time twice. Historical P06b is bound to its original pulse. Replaying those settings would lose the timing test.
+
+## New external challenges
+
+A fresh delayed-choice run needs a new, independently published early record and future rounds. The [P06](protocols/06-temporal.md) and [P12](series2/protocols/12-memory.md) plans specify the timing rules. The acquisition scripts are bound to this project's public activity endpoint. For an independent replication pin a new public repository and document its branch, time source and delay before collection. Use new output names for every run. Never update the archived first observations or substitute a different round.
+
+For P12, `python -m series2.memory acquire p12-new-study` creates an initial record and holds an anonymous mapping open. Publish that initial file in the designated public repository while leaving the process running. Enter the full initial commit hash at the program prompt. It reports the fixed 32-round window. After the last scheduled release, pressing Enter retrieves and verifies those exact pulses, performs the writes, captures readbacks and analyzes the run. If the process or continuity check fails the result is inconclusive. Preserve that attempt. For ordinary replay, use only `verify`.
+
+## Publication files
+
+The Spanish report uses ReportLab with Noto Sans, Noto Serif and DejaVu Sans fonts. On Linux the default font root is `/usr/share/fonts/truetype`. Alternatively set `DCTC_FONT_DIR` to a directory with matching `noto` and `dejavu` subdirectories.
+
+```bash
+python -m pip install -r publishing/requirements.txt
+python publishing/report.py
+```

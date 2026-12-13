@@ -9,7 +9,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "series2" / "data"
-PLAN = {"p13": "9547ff4c7b1818c0522c3db5a4cba4e78f52aeb3"}
+PLAN = {
+    "p17": "ba0802c21324963c9a48f418aecfb824bce57a8a",
+    "p13": "9547ff4c7b1818c0522c3db5a4cba4e78f52aeb3",
+}
 
 
 def source(path):
