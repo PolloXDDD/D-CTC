@@ -100,6 +100,17 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p08":
+            check(
+                q.count_ops().get("cz") == 3 and q.count_ops().get("if_else") == 1,
+                "late coin routing",
+            )
+            common = qasm3.dumps(q).split("if (", 1)
+            check(
+                len(common) == 2
+                and prefixes.setdefault(("coin", *row[:2]), common[0]) == common[0],
+                "inconsistent prefix through both coin reads",
+            )
         if name == "p07":
             check(
                 q.count_ops().get("if_else", 0) == (0 if row[4] == 2 else 2)
@@ -176,7 +187,7 @@ def compile_set(name, d, backend):
                 q.count_ops().get("delay", 0) == (3 if row[3] == 3 else 0),
                 "delay mismatch",
             )
-        if name in {"p01", "p02", "p04", "p07"}:
+        if name in {"p01", "p02", "p04", "p07", "p08"}:
             prefix = []
             for gate in q.data:
                 prefix.append(

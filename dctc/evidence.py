@@ -261,3 +261,50 @@ def p05(pubs):
         and stats["permutation"]["mean"] > 0.9
         and stats["E_span"]["mean"] > 0.9,
     }
+
+
+def p07_block(rows):
+    scores = defaultdict(list)
+    for r, obs in rows:
+        s, b, basis, loss, arm = (r[k] for k in ("s", "b", "basis", "loss", "arm"))
+        a, u, v, f, d = (obs[k] for k in "AUVFD")
+        if arm == 0:
+            scores["A_vs_s"].append(match(a, s))
+            if basis == 0:
+                scores[f"A_loss{loss}_b{b}"].append(a.mean())
+                scores["parity"].append(((f ^ d) == (s ^ b)).mean())
+                if s ^ b:
+                    scores[f"survival_{loss}"].append(f.mean())
+                    scores[f"drain_{loss}"].append(d.mean())
+            else:
+                scores[f"A_loss{loss}_X"].append(a.mean())
+        elif arm == 1:
+            scores["physical"].append((f == b).mean())
+            scores[f"physical_basis{basis}"].append((f == b).mean())
+        else:
+            scores["uncorrected"].append((f == b).mean())
+            flip = (v, u, u ^ v)[basis]
+            scores["decoded"].append(((f ^ flip) == b).mean())
+            scores[f"decoded_basis{basis}"].append(((f ^ flip) == b).mean())
+    stats = {label: np.mean(values) for label, values in scores.items()}
+    for loss in (1, 2):
+        stats[f"delta_{loss}"] = stats[f"A_loss{loss}_b1"] - stats[f"A_loss{loss}_b0"]
+    stats["T"] = (stats["delta_1"] + stats["delta_2"]) / 2
+    stats["survival_drop"] = stats["survival_1"] - stats["survival_2"]
+    stats["physical_minus_decoded"] = stats["physical"] - stats["decoded"]
+    return stats
+
+
+def p07(pubs):
+    stats = block_estimates(pubs, p07_block)
+    primary = stats["T"]
+    return {
+        "stats": stats,
+        "screen_flag": abs(primary["mean"]) > 0.05
+        or primary["lo"] > 0
+        or primary["hi"] < 0,
+        "controls_pass": stats["parity"]["mean"] > 0.8
+        and stats["survival_drop"]["mean"] > 0.1
+        and min(stats[k]["mean"] for k in ["physical", "decoded"]) > 0.75
+        and abs(stats["uncorrected"]["mean"] - 0.5) < 0.1,
+    }

@@ -333,3 +333,43 @@ DESIGNS["p07"] = Design(
     ("s", "b", "basis", "loss", "arm"),
     teleport_port,
 )
+
+
+def late_coin(s, k, mask, cut):
+    """A is measured before either random bit is prepared. F and L follow SWAP."""
+    from math import asin, pi, sqrt
+
+    c, l, b, u = range(4)
+    q = QuantumCircuit(4, 5, name="late_coin")
+    if s:
+        q.x(c)
+    q.h(c)
+    q.s(c)
+    q.barrier()
+    q.measure(c, 0)
+    q.barrier()
+    q.ry(2 * asin(sqrt(k / 4)), b)
+    q.ry(pi / 2, u)
+    q.barrier()
+    q.measure([b, u], [1, 2])
+    q.barrier()
+    with q.if_test((q.clbits[1 + cut], 1 - mask)):
+        q.x(l)
+    q.barrier()
+    q.swap(c, l)
+    q.barrier()
+    q.measure([c, l], [3, 4])
+    return q
+
+
+DESIGNS["p08"] = Design(
+    "ibm_marrakesh",
+    (5, 6, 34, 148),
+    160,
+    12,
+    2026121308,
+    "ABUFL",
+    tuple(product(range(2), (1, 2, 3), range(2), range(2))),
+    ("s", "k", "mask", "cut"),
+    late_coin,
+)
