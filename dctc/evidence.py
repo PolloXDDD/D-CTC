@@ -409,3 +409,25 @@ def p10(pubs):
         and stats["arm1_X_1"]["mean"] > 0.08
         and stats["signed_final_X"]["mean"] > 0.55,
     }
+
+
+def p11_block(rows):
+    scores = defaultdict(list)
+    for row, obs in rows:
+        k, b = row["k"], row["b"]
+        scores[f"A_{k}"].append(match(obs["M"], b))
+        scores[f"Q_{k}"].append(2 * (obs["V"] != b).mean())
+    stats = {k: np.mean(vals) for k, vals in scores.items()}
+    for k in ("A", "Q"):
+        stats[f"{k}_difference"] = stats[f"{k}_1"] - stats[f"{k}_0"]
+    return stats
+
+
+def p11(pubs):
+    stats = block_estimates(pubs, p11_block)
+    return {
+        "stats": stats,
+        "positive_primary": stats["A_1"]["lo"] > 0,
+        "positive_angle_difference": stats["A_difference"]["lo"] > 0,
+        "controls_pass": stats["Q_difference"]["lo"] > 0,
+    }
