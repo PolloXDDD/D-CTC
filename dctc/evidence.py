@@ -185,3 +185,32 @@ def p03(pubs):
         "controls_pass": stats["fringe_X"]["mean"] > 0.45
         and stats["reference"]["mean"] > 0.75,
     }
+
+
+def p04_block(rows):
+    scores = defaultdict(list)
+    for r, b in rows:
+        s, arm, k = r["s"], r["arm"], r["k"]
+        source = b["L" if s == 0 else "R"]
+        src, old = (b["F"], source) if arm else (source, b["F"])
+        if k == 4:
+            scores[f"source_{arm}"].append(src.mean())
+            scores[f"source_{arm}_s{s}"].append(src.mean())
+        if s == 1:
+            scores[f"old_{arm}"].append(old.mean())
+        if arm == 2:
+            scores[f"A_k{k}"].append(b["A"].mean())
+    stats = {label: np.mean(values) for label, values in scores.items()}
+    for port in ("source", "old"):
+        for label, i, j in (
+            ("dynamic_minus_fixed", 2, 1),
+            ("fixed_minus_open", 1, 0),
+            ("delayed_minus_fixed", 3, 1),
+        ):
+            stats[f"{port}_{label}"] = stats[f"{port}_{i}"] - stats[f"{port}_{j}"]
+    stats["early_delta"] = stats["A_k4"] - stats["A_k0"]
+    return stats
+
+
+def p04(pubs):
+    return {"stats": block_estimates(pubs, p04_block)}
