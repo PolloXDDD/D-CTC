@@ -21,7 +21,6 @@ N = 262144
 def verify_files(folder=FOLDER, git=False):
     meta = json.loads((folder / "acquisition.json").read_text())
     source = "classical/atomic.c"
-    frozen = [(source, meta["source_sha256"])]
     payload = (folder / "records.csv.gz").read_bytes()
     if hashlib.sha256(payload).hexdigest() != meta["gzip_sha256"]:
         raise ValueError("changed gzip")
@@ -29,11 +28,16 @@ def verify_files(folder=FOLDER, git=False):
     if hashlib.sha256(raw).hexdigest() != meta["record_sha256"]:
         raise ValueError("changed CSV")
     push = meta["protocol_push"]
-    for file, expected in frozen:
-        if hashlib.sha256((ROOT / file).read_bytes()).hexdigest() != expected:
-            raise ValueError("changed C source")
+    if (
+        hashlib.sha256((ROOT / source).read_bytes()).hexdigest()
+        != meta["source_sha256"]
+    ):
+        raise ValueError("changed C source")
     if git:
-        for name in [source, "classical/protocols/24-atomic.md"]:
+        components = [source, "classical/protocols/24-atomic.md"]
+        if folder.name in ("p24a", "p24b"):
+            components.append("classical/protocols/24r-repeat.md")
+        for name in components:
             blob = subprocess.check_output(
                 ["git", "show", f"{push['after']}:{name}"], cwd=ROOT
             )

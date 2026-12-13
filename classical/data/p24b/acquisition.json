@@ -1,0 +1,18 @@
+{
+  "protocol_push": {
+    "after": "1ea8e960c17cc29ba8fd76a569059110594bd537",
+    "timestamp": "2026-12-13T17:10:07Z",
+    "id": 54518906970,
+    "ref": "refs/heads/main"
+  },
+  "build": "gcc 14.2.0 -std=c11 -O2 -mrdseed -Wall -Wextra -Werror",
+  "source_sha256": "897e1126f7c2ce91823bd8aaf3ee678939fecae3f1a4b94376d26ce59700fc99",
+  "executable_sha256": "321a33d4b6e7022dcbbf1fb8b7c25dc2234c518feb33324a637b12ef3bdee359",
+  "start_unix_s": "1797181821.496218579",
+  "stop_unix_s": "1797181822.077139476",
+  "arch": "x86_64",
+  "virtualized": true,
+  "early_termination": false,
+  "record_sha256": "779fc453f253fa3e43b9bc08c9fce4cc7b4529fb8430b90a9a74db47578a5de1",
+  "gzip_sha256": "4bc45d110ccd8034484fe9d5af5c2e5bb2eb3753c392230a507bf4cc9f9e6d14"
+}

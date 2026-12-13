@@ -1,0 +1,86 @@
+{
+  "combined_new_only": {
+    "count": 131229,
+    "n": 262144,
+    "rate": 0.5005989074707031,
+    "reference": 0.5,
+    "upper_p": 0.2704912278379156,
+    "two_sided_p": 0.5409824556758313,
+    "cp99": [
+      0.49808155109385144,
+      0.5031162420904453
+    ],
+    "lower_p": 0.7307999851460729,
+    "passed_replication_criterion": false
+  },
+  "series": {
+    "p24a": {
+      "pairs": 131072,
+      "same": 65455,
+      "rate": 0.49938201904296875,
+      "offset_one_pairs": 131071,
+      "offset_one_same": 65920,
+      "offset_one_rate": 0.502933524578282,
+      "secondary_comparisons": {
+        "route_given_hit": {
+          "count": 1007,
+          "n": 2051,
+          "rate": 0.4909800097513408,
+          "reference": 0.5,
+          "upper_p": 0.7992835423867358,
+          "two_sided_p": 0.42667096548182853,
+          "cp99": [
+            0.4623506583702493,
+            0.5196516474435697
+          ]
+        },
+        "early_high_differs_from_route": {
+          "count": 131494,
+          "n": 262144,
+          "rate": 0.5016098022460938,
+          "reference": 0.5,
+          "upper_p": 0.049831945087639024,
+          "two_sided_p": 0.09966389017527805,
+          "cp99": [
+            0.4990924387401142,
+            0.5041271072711792
+          ]
+        }
+      }
+    },
+    "p24b": {
+      "pairs": 131072,
+      "same": 65774,
+      "rate": 0.5018157958984375,
+      "offset_one_pairs": 131071,
+      "offset_one_same": 65649,
+      "offset_one_rate": 0.5008659428859168,
+      "secondary_comparisons": {
+        "route_given_hit": {
+          "count": 998,
+          "n": 2015,
+          "rate": 0.49528535980148886,
+          "reference": 0.5,
+          "upper_p": 0.6720320186209731,
+          "two_sided_p": 0.6884367643021411,
+          "cp99": [
+            0.46638623004740914,
+            0.5242069888265884
+          ]
+        },
+        "early_high_differs_from_route": {
+          "count": 130943,
+          "n": 262144,
+          "rate": 0.4995079040527344,
+          "reference": 0.5,
+          "upper_p": 0.6935222714139802,
+          "two_sided_p": 0.6157005784011652,
+          "cp99": [
+            0.49699056690661464,
+            0.5020252590757149
+          ]
+        }
+      }
+    }
+  }
+}

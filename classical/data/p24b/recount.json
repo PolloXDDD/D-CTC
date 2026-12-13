@@ -1,0 +1,28 @@
+{
+  "rows": 262144,
+  "trials_spare_original": [
+    131148,
+    130996
+  ],
+  "period_2_spare_original": [
+    1017,
+    998
+  ],
+  "different": 130943,
+  "upper_tails": [
+    0.6720320186209733,
+    0.6935222714139889
+  ],
+  "equal_route_first_pair_at_row_zero": 65774,
+  "equal_route_first_pair_at_row_one": 65649,
+  "same_bit_lsb_to_msb": [
+    65388,
+    65431,
+    65549,
+    65770,
+    65349,
+    65486,
+    65616,
+    65774
+  ]
+}

@@ -114,3 +114,25 @@ python -m series2.packet_recount
 For a live comparison of the NIST public verification parameters with the originally referenced certificate, run `python -m series2.sources`. It downloads the public certificate over HTTPS and checks its SHA-512 digest, RSA parameters and validity period.
 
 For a separate new acquisition, first choose a new public destination for `track`, freeze the design and verify the signing parameters applicable to the proposed dates. The acquisition requires Linux Unix-domain sequenced-packet sockets, at least 8,320 available descriptor slots and an uninterrupted interactive process. Run `python -m series2.packets acquire --run p22-new-study`, publish the generated early file, supply the complete public commit ID and wait for the exact last scheduled pulse before continuing. The process keeps the socket endpoints alive while waiting. If a beacon is slow, only the same signed times can be retried. Preserve incomplete trials. The independent recount script refers specifically to the archived first run.
+
+## Locked classical byte updates
+
+No CPU entropy instruction or IBM key is needed for replay. The second command uses only Python's standard library. The other two verify the Git versions, both compressed and expanded data hashes, all native readbacks and the statistical results.
+
+```bash
+python -m classical.atomic --git | cmp - classical/data/p24/analysis.json
+python -S -m classical.atomic_recount | cmp - classical/data/p24/recount.json
+python -m classical.replication --git | cmp - classical/data/replication.json
+```
+
+For an independent new acquisition, the [P24 protocol](classical/protocols/24-atomic.md) needs Linux x86-64 with RDSEED, RDTSCP and permission to bind the current process to its own logical CPU. The program does not require administrator access. Use a new run name and document the machine's virtualization status and compiler before measurement. The executable creates a new file and refuses to replace an existing one.
+
+```bash
+mkdir -p build
+gcc -std=c11 -O2 -mrdseed -Wall -Wextra -Werror classical/atomic.c -o build/atomic
+objdump -d build/atomic | grep -E 'rdseed|rdtscp|xadd'
+build/atomic build/independent.csv
+python -c 'from classical.atomic import analyze; from pathlib import Path; print(analyze(Path("build/independent.csv").read_bytes())["primary"])'
+```
+
+Retain every partial file on failure. Record the acquisition times and flags from the command. The CSV row contains the address role, the starting byte, the two early reads, the late choice, the byte returned by the locked addition, both final reads, instruction attempt counts, two time differences in ticks, and the timing failure flag. The hosted files use gzip with no source name or timestamp.

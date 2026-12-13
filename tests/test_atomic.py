@@ -51,3 +51,12 @@ def test_corrupt_archive_is_detected(tmp_path):
     (tmp_path / "records.csv.gz").write_bytes(b"bad")
     with pytest.raises(ValueError, match="changed gzip"):
         atomic.verify_files(tmp_path)
+
+
+def test_replication_lock():
+    from classical import replication
+
+    target = json.loads((ROOT / "replication.json").read_text())
+    assert replication.results() == target
+    assert target["combined_new_only"]["n"] == 262144
+    assert target["combined_new_only"]["count"] == 131229
