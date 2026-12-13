@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from series2 import cycle, ensemble, harmonic, reference, split
+from series2 import cycle, discrimination, ensemble, harmonic, reference, split
 
 from . import evidence
 
@@ -30,6 +30,7 @@ ANALYSES = {
     "p20r": ensemble.analyze,
     "p21": reference.analyze,
     "p23": harmonic.analyze,
+    "p26": discrimination.analyze,
 }
 
 

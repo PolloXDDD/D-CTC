@@ -100,6 +100,28 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name == "p26":
+            basis, sign, seed, arm = row
+            ports = {
+                q.find_bit(g.clbits[0]).index: q.find_bit(g.qubits[0]).index
+                for g in q.data
+                if g.operation.name == "measure"
+            }
+            check(
+                ports == {i: d.layout[k] for i, k in enumerate((0, 3, 1, 2))}
+                and q.count_ops().get("cz", 0) == (0 if arm else 12),
+                "four-label ports or depth",
+            )
+            parts = qasm3.dumps(q).split("barrier")
+            check(
+                len(parts) == 3
+                and prefixes.setdefault(("prep", basis, sign, seed), parts[0])
+                == parts[0]
+                and prefixes.setdefault(("test", arm, seed if arm else -1), parts[1])
+                == parts[1]
+                and prefixes.setdefault("readout", parts[2]) == parts[2],
+                "four-label control leakage",
+            )
         if name == "p23":
             k, h, seed, arm = row
             ports = [
@@ -393,6 +415,11 @@ def compile_set(name, d, backend):
 def submit(name, d, folder, svc):
     check(not folder.exists(), "use a new run name or fetch a saved job")
     backend = device(svc, d)
+    if name == "p26":
+        check(
+            svc.usage().get("usage_remaining_seconds", 0) >= 14,
+            "preserve margin for P26",
+        )
     circuits, programs = compile_set(name, d, backend)
     rows = list(d.schedule())
     pubs = [circuits[tuple(row[k] for k in d.labels)] for row in rows]
@@ -504,7 +531,18 @@ def main():
             store = (
                 ROOT / "series2" / "data"
                 if args.protocol
-                in {"p13", "p13r", "p17", "p18", "p18r", "p20", "p20r", "p21", "p23"}
+                in {
+                    "p13",
+                    "p13r",
+                    "p17",
+                    "p18",
+                    "p18r",
+                    "p20",
+                    "p20r",
+                    "p21",
+                    "p23",
+                    "p26",
+                }
                 else ROOT / "results"
             )
             folder = store / args.run

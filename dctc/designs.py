@@ -777,3 +777,64 @@ DESIGNS["p23"] = Design(
     phase_exchange,
     max_seconds=22,
 )
+
+
+def four_labels(basis, sign, seed, arm):
+    """One encounter with a four-state counter. No computed candidate state enters."""
+    from math import pi
+
+    q = QuantumCircuit(4, 4, name="four_labels")
+    a, p, m, r = range(4)
+    if sign:
+        q.x(r)
+    if basis:
+        q.ry(pi / 2, r)
+    for i, site in enumerate([p, m]):
+        if seed >> i & 1:
+            q.x(site)
+        q.h(site)
+    q.barrier()
+    if arm:
+        # Deliberately basis-limited single-copy reference.
+        if seed == 1:
+            q.x(a)
+            q.ry(-pi / 2, r)
+    else:
+        q.cx(p, a)
+        q.swap(m, r)
+        q.cry(-pi / 2, p, m)
+        # Negative-control relative-phase Toffoli. r holds the old low bit,
+        # m holds the test outcome. Flip p only when the counter wraps.
+        q.x(m)
+        q.h(p)
+        q.t(p)
+        q.cx(m, p)
+        q.tdg(p)
+        # Remote CX(r,p) on a chain. The intermediate m is restored.
+        q.cx(r, m)
+        q.cx(m, p)
+        q.cx(r, m)
+        q.cx(m, p)
+        q.t(p)
+        q.cx(m, p)
+        q.tdg(p)
+        q.h(p)
+        q.x(m)
+    q.barrier()
+    q.measure([a, r, p, m], [0, 1, 2, 3])
+    return q
+
+
+DESIGNS["p26"] = Design(
+    "ibm_kingston",
+    (57, 67, 68, 69),
+    32,
+    16,
+    2026121326,
+    "PMUV",
+    tuple(product(range(2), range(2), range(4), [0]))
+    + tuple(product(range(2), range(2), range(2), [1])),
+    ("basis", "sign", "seed", "arm"),
+    four_labels,
+    max_seconds=10,
+)
