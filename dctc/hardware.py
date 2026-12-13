@@ -123,7 +123,7 @@ def compile_set(name, d, backend):
                     "late drive in probe prefix",
                 )
                 check("sx " in segments[3], "late drive removed")
-        if name == "p09":
+        if name in {"p09", "p11", "p11r"}:
             check(
                 q.count_ops().get("cz") == (9 if row[3] == 2 else 5),
                 "coherent exchange count",

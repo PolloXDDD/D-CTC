@@ -473,3 +473,22 @@ DESIGNS["p10"] = Design(
     ("s", "h", "axis", "k", "order"),
     driven_port,
 )
+
+
+# Independent targeted runs for the largest positive individual P09 alignment.
+FOLLOWUP_ROWS = tuple(product((0, 1), range(2), range(2), (0,)))
+for protocol_name, backend_name, qubits, shuffle in (
+    ("p11", "ibm_fez", (23, 24, 22), 2026121311),
+    ("p11r", "ibm_kingston", (105, 106, 117), 2026121351),
+):
+    DESIGNS[protocol_name] = Design(
+        backend_name,
+        qubits,
+        256,
+        20,
+        shuffle,
+        "MV",
+        FOLLOWUP_ROWS,
+        ("k", "b", "s", "arm"),
+        weak_exchange,
+    )

@@ -379,3 +379,33 @@ def p09(pubs):
         "controls_pass": stats["Q_span"]["mean"] > 0.65
         and stats["echo_gain"]["mean"] > 0.55,
     }
+
+
+def p10_block(rows):
+    scores = defaultdict(list)
+    for row, obs in rows:
+        h, axis, k, order = (row[key] for key in ("h", "axis", "k", "order"))
+        m, v = obs["M"], obs["V"]
+        key = "Z" if axis else "X"
+        scores[f"arm{order}_{key}_{k}"].append((1 if axis else h) * match(m, 0))
+        if order == 2:
+            scores["signed_final_X"].append(h * match(v, 0))
+        else:
+            scores["drain"].append(v.mean())
+    stats = {label: np.mean(vals) for label, vals in scores.items()}
+    stats["weak_X"] = (stats["arm0_X_1"] + stats["arm0_X_3"]) / 2
+    return stats
+
+
+def p10(pubs):
+    stats = block_estimates(pubs, p10_block)
+    primary = stats["weak_X"]
+    return {
+        "stats": stats,
+        "screen_flag": abs(primary["mean"]) > 0.05
+        or primary["lo"] > 0
+        or primary["hi"] < 0,
+        "controls_pass": stats["arm1_X_6"]["mean"] > 0.55
+        and stats["arm1_X_1"]["mean"] > 0.08
+        and stats["signed_final_X"]["mean"] > 0.55,
+    }
