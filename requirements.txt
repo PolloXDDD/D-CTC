@@ -1,0 +1,7 @@
+# Tested on CPython 3.12.14
+qiskit==2.6.3
+qiskit-ibm-runtime==0.52.1
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.2.0
