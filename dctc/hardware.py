@@ -19,7 +19,7 @@ from pathlib import Path
 from qiskit import qasm3, transpile
 from qiskit_ibm_runtime import IBMBackend, QiskitRuntimeService, SamplerV2
 
-from .designs import DESIGNS
+from .designs import DESIGNS, get_design
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -100,6 +100,20 @@ def compile_set(name, d, backend):
             num_processes=1,
         )
         check(q.num_clbits == len(d.bits), "unexpected bit count")
+        if name in {"p06a", "p06b"}:
+            check(
+                q.count_ops().get("delay") == 8
+                and q.count_ops().get("cz", 0) == (0 if name == "p06a" else 24),
+                "temporal interaction changed",
+            )
+            check(
+                all(
+                    g.operation.duration == 16 * (row[0] + 1)
+                    for g in q.data
+                    if g.operation.name == "delay"
+                ),
+                "temporal tag changed",
+            )
         if name in {"p05", "p05r"}:
             check(
                 q.count_ops().get("measure") == 2
@@ -274,7 +288,7 @@ def fetch(name, d, folder, svc):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=["submit", "fetch", "check"])
-    p.add_argument("protocol", choices=list(DESIGNS))
+    p.add_argument("protocol", choices=[*DESIGNS, "p06b"])
     p.add_argument("--run", required=True, help="unique public run label")
     args = p.parse_args()
     logging.disable(logging.CRITICAL)
@@ -287,7 +301,7 @@ def main():
         try:
             check(re.fullmatch("[a-z][a-z0-9-]{2,38}", args.run), "invalid run label")
             folder = ROOT / "results" / args.run
-            d = DESIGNS[args.protocol]
+            d = get_design(args.protocol)
             svc = connect()
             if args.action == "submit":
                 submit(args.protocol, d, folder, svc)

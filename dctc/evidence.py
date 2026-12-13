@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import t
 
-from .designs import DESIGNS
+from .designs import get_design
 
 
 def require(test, message):
@@ -22,7 +22,7 @@ def read_run(folder):
     receipt = json.loads((folder / "receipt.json").read_text())
     job = json.loads((folder / "job.json").read_text())
     data = (folder / "shots.jsonl").read_bytes()
-    d = DESIGNS[manifest["protocol"]]
+    d = get_design(manifest["protocol"])
     require(receipt["status"] == "DONE", "unfinished job")
     require(receipt["job_id"] == job["job_id"], "unexpected job identifier")
     require(receipt["backend"] == manifest["backend"] == d.backend, "backend mismatch")

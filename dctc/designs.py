@@ -200,3 +200,72 @@ DESIGNS["p05r"] = Design(
     ("k", "sign", "seed", "arm"),
     parity_port,
 )
+
+
+TEMPORAL_PAIRS = (
+    (22, 23),
+    (58, 71),
+    (142, 143),
+    (147, 137),
+    (114, 115),
+    (122, 123),
+    (98, 111),
+    (94, 95),
+)
+TEMPORAL_LAYOUT = tuple(p[i] for i in (0, 1) for p in TEMPORAL_PAIRS)
+TEMPORAL_BITS = "ABCDEFGH"
+
+
+def addressed(slot, word=None):
+    early = word is None
+    q = QuantumCircuit(8 if early else 16, 8 if early else 16, name="addressed")
+    for i in range(8):
+        q.x(i)
+        q.delay(16 * (slot + 1), i, unit="dt")
+        q.x(i)
+    q.barrier()
+    if early:
+        q.h(range(8))
+    else:
+        for i in range(8):
+            if word & (1 << (7 - i)):
+                q.x(i + 8)
+        q.barrier()
+        for i in range(8):
+            q.swap(i, i + 8)
+    q.barrier()
+    q.measure(range(q.num_qubits), range(q.num_clbits))
+    return q
+
+
+DESIGNS["p06a"] = Design(
+    "ibm_fez",
+    TEMPORAL_LAYOUT[:8],
+    64,
+    1,
+    2026121306,
+    TEMPORAL_BITS,
+    tuple((t,) for t in range(32)),
+    ("slot",),
+    addressed,
+    30,
+)
+
+
+def get_design(name):
+    if name != "p06b":
+        return DESIGNS[name]
+    from .beacon import read_challenge
+
+    return Design(
+        "ibm_fez",
+        TEMPORAL_LAYOUT,
+        64,
+        1,
+        2026121366,
+        TEMPORAL_BITS + TEMPORAL_BITS.lower(),
+        tuple(enumerate(read_challenge())),
+        ("slot", "word"),
+        addressed,
+        30,
+    )
